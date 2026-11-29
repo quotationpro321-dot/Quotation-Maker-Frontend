@@ -11,6 +11,11 @@ import {
   EXAMPLE_SV_ITINERARY,
 } from "@/features/flight-converter/lib/examples";
 import {
+  countMissingReferences,
+  excludeReferenceWarnings,
+} from "@/features/flight-converter/lib/apply-reference-data";
+import { useReferenceResolution } from "@/features/flight-converter/hooks/use-reference-resolution";
+import {
   copyElementHtml,
   exportElementAsImage,
   exportElementAsPdf,
@@ -40,6 +45,8 @@ export function useFlightConverter() {
   const previewRef = useRef<HTMLDivElement>(null);
 
   const [parseItinerary, { isLoading }] = useParseItineraryMutation();
+  const { handleAirlineCreated, handleAirportCreated } =
+    useReferenceResolution({ setParseResult, setEditableSegments });
 
   const handleConvert = useCallback(async () => {
     setValidationError(null);
@@ -62,10 +69,17 @@ export function useFlightConverter() {
       setParseResult(data);
       setEditableSegments(cloneSegments(data.segments));
 
+      const otherWarnings = excludeReferenceWarnings(data.warnings);
+      const missingCount = countMissingReferences(data);
+
       if (data.errors.length > 0) {
         toast.error(data.errors[0].message);
-      } else if (data.warnings.length > 0) {
-        toast.warning(`Parsed with ${data.warnings.length} warning(s).`);
+      } else if (missingCount > 0) {
+        toast.warning(
+          `${missingCount} airline/airport code(s) are not in the database. Add them below.`,
+        );
+      } else if (otherWarnings.length > 0) {
+        toast.warning(`Parsed with ${otherWarnings.length} warning(s).`);
       } else {
         toast.success(res.message);
       }
@@ -157,6 +171,8 @@ export function useFlightConverter() {
     handleClear,
     loadExample,
     updateSegment,
+    handleAirlineCreated,
+    handleAirportCreated,
     handleCopy,
     handleExportImage,
     handleExportPdf,

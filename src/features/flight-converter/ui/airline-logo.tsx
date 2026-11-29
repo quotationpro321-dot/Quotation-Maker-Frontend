@@ -15,9 +15,10 @@ export function AirlineLogo({
   segment,
   maxHeightPx = AIRLINE_LOGO_MAX_HEIGHT,
 }: AirlineLogoProps) {
-  const [error, setError] = useState(false);
+  // Track the failed URL (not a boolean) so a newly saved logo is retried automatically.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  if (error) {
+  if (failedUrl === segment.airlineLogoUrl) {
     return (
       <div className="export-airline-logo-fallback flex w-full min-h-10 flex-col items-center justify-center px-1 text-center text-foreground">
         <span className="mb-0.5 block text-[9px] font-bold uppercase leading-tight tracking-tighter text-muted-foreground">
@@ -46,7 +47,7 @@ export function AirlineLogo({
           height: "auto",
           objectFit: "contain",
         }}
-        onError={() => setError(true)}
+        onError={() => setFailedUrl(segment.airlineLogoUrl)}
       />
     </div>
   );

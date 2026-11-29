@@ -1,3 +1,5 @@
+import type { IMissingReferences } from "@/features/flight-converter/types/flight-reference.types";
+
 export type GdsFormat = "amadeus" | "sabre" | "galileo" | "worldspan" | "unknown";
 
 export type TimeFormat = "12h" | "24h";
@@ -47,6 +49,7 @@ export interface ParseItineraryResponse {
   segments: NormalizedSegment[];
   warnings: ParseWarning[];
   errors: ParseError[];
+  missingReferences: IMissingReferences;
   meta: {
     segmentCount: number;
     parsedLineCount: number;

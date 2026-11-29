@@ -6,10 +6,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFlightConverter } from "@/features/flight-converter/hooks/use-flight-converter";
+import { excludeReferenceWarnings } from "@/features/flight-converter/lib/apply-reference-data";
 import { FlightConverterErrorBoundary } from "@/features/flight-converter/ui/flight-converter-error-boundary";
 import { ItineraryEmptyState } from "@/features/flight-converter/ui/itinerary-empty-state";
 import { ItineraryErrorState } from "@/features/flight-converter/ui/itinerary-error-state";
 import { ItineraryPreviewTable } from "@/features/flight-converter/ui/itinerary-preview-table";
+import { MissingReferencesPanel } from "@/features/flight-converter/ui/missing-references-panel";
 import { PnrInputPanel } from "@/features/flight-converter/ui/pnr-input-panel";
 import { SegmentEditCard } from "@/features/flight-converter/ui/segment-edit-card";
 
@@ -29,6 +31,8 @@ export function FlightConverterView() {
     handleClear,
     loadExample,
     updateSegment,
+    handleAirlineCreated,
+    handleAirportCreated,
     handleCopy,
     handleExportImage,
     handleExportPdf,
@@ -53,9 +57,17 @@ export function FlightConverterView() {
 
         <ItineraryErrorState
           errors={parseResult?.errors ?? []}
-          warnings={parseResult?.warnings ?? []}
+          warnings={excludeReferenceWarnings(parseResult?.warnings ?? [])}
           validationError={validationError}
         />
+
+        {parseResult && (
+          <MissingReferencesPanel
+            missingReferences={parseResult.missingReferences}
+            onAirlineCreated={handleAirlineCreated}
+            onAirportCreated={handleAirportCreated}
+          />
+        )}
 
         {showEmpty && <ItineraryEmptyState />}
 

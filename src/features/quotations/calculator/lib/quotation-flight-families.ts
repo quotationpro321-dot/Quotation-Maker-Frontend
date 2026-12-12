@@ -30,6 +30,10 @@ export function createEmptyFlightFamily(
     flightYouth: 0,
     flightChild: 0,
     flightInfant: 0,
+    flightAdultQuantity: 1,
+    flightYouthQuantity: 0,
+    flightChildQuantity: 0,
+    flightInfantQuantity: 0,
     rawItinerary: "",
     flightSegments: [],
     flightItineraryMode: "text",
@@ -46,6 +50,11 @@ function createFlightFamilyFromLegacy(
     | "flightYouth"
     | "flightChild"
     | "flightInfant"
+    | "flightAdultQuantity"
+    | "flightYouthQuantity"
+    | "flightChildQuantity"
+    | "flightInfantQuantity"
+    | "numPax"
     | "rawItinerary"
     | "flightSegments"
     | "flightItineraryMode"
@@ -61,6 +70,11 @@ function createFlightFamilyFromLegacy(
     flightYouth: option.flightYouth ?? 0,
     flightChild: option.flightChild ?? 0,
     flightInfant: option.flightInfant ?? 0,
+    flightAdultQuantity:
+      option.flightAdultQuantity ?? Math.max(1, option.numPax ?? 1),
+    flightYouthQuantity: option.flightYouthQuantity ?? 0,
+    flightChildQuantity: option.flightChildQuantity ?? 0,
+    flightInfantQuantity: option.flightInfantQuantity ?? 0,
     rawItinerary: option.rawItinerary ?? "",
     flightSegments: option.flightSegments ?? [],
     flightItineraryMode:
@@ -79,7 +93,11 @@ export function resolveFlightFamilies(
       ...createEmptyFlightFamily(index),
       ...family,
       id: family.id || crypto.randomUUID(),
-      title: family.title?.trim() || getDefaultFlightFamilyTitle(index),
+      title: family.title ?? getDefaultFlightFamilyTitle(index),
+      flightAdultQuantity: family.flightAdultQuantity ?? 1,
+      flightYouthQuantity: family.flightYouthQuantity ?? 0,
+      flightChildQuantity: family.flightChildQuantity ?? 0,
+      flightInfantQuantity: family.flightInfantQuantity ?? 0,
       flightItineraryMode:
         family.flightItineraryMode === "image" ? "image" : "text",
       flightSegments: family.flightSegments ?? [],
@@ -90,16 +108,20 @@ export function resolveFlightFamilies(
   return [createFlightFamilyFromLegacy(option)];
 }
 
+function calculateFamilyFlightTotal(family: TQuotationFlightFamily): number {
+  return (
+    family.flightAdult * family.flightAdultQuantity +
+    family.flightYouth * family.flightYouthQuantity +
+    family.flightChild * family.flightChildQuantity +
+    family.flightInfant * family.flightInfantQuantity
+  );
+}
+
 export function calculateFlightFamiliesTotal(
   families: TQuotationFlightFamily[],
 ): number {
   return families.reduce(
-    (total, family) =>
-      total +
-      family.flightAdult +
-      family.flightYouth +
-      family.flightChild +
-      family.flightInfant,
+    (total, family) => total + calculateFamilyFlightTotal(family),
     0,
   );
 }
@@ -114,6 +136,10 @@ export function syncOptionFromFlightFamilies(
   | "flightYouth"
   | "flightChild"
   | "flightInfant"
+  | "flightAdultQuantity"
+  | "flightYouthQuantity"
+  | "flightChildQuantity"
+  | "flightInfantQuantity"
   | "rawItinerary"
   | "flightSegments"
   | "flightItineraryMode"
@@ -132,6 +158,10 @@ export function syncOptionFromFlightFamilies(
     flightYouth: primary.flightYouth,
     flightChild: primary.flightChild,
     flightInfant: primary.flightInfant,
+    flightAdultQuantity: primary.flightAdultQuantity,
+    flightYouthQuantity: primary.flightYouthQuantity,
+    flightChildQuantity: primary.flightChildQuantity,
+    flightInfantQuantity: primary.flightInfantQuantity,
     rawItinerary: primary.rawItinerary,
     flightSegments: primary.flightSegments,
     flightItineraryMode: primary.flightItineraryMode,
@@ -169,6 +199,14 @@ export function hasFlightFamilyItineraryContent(
 export type TFlightFamilyPriceField = keyof Pick<
   TQuotationFlightFamily,
   "flightAdult" | "flightYouth" | "flightChild" | "flightInfant"
+>;
+
+export type TFlightFamilyQuantityField = keyof Pick<
+  TQuotationFlightFamily,
+  | "flightAdultQuantity"
+  | "flightYouthQuantity"
+  | "flightChildQuantity"
+  | "flightInfantQuantity"
 >;
 
 export function normalizeFlightFamilySegments(

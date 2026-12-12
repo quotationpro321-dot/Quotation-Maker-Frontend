@@ -1,5 +1,6 @@
 import {
   calculateTotalQuoteValue,
+  formatQuotationMoney,
   listQuotationPricingRows,
 } from "@/features/quotations/calculator/lib/calculate-quotation";
 import { normalizeCustomIncludedServices } from "@/features/quotations/calculator/lib/quotation-custom-included-services";
@@ -19,11 +20,7 @@ import type { TQuotationOption } from "@/types/quotation.type";
 import { ClassicUmrahPageShell } from "./classic-umrah-page-shell";
 
 function formatWholeMoney(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
+  return formatQuotationMoney(value, currency);
 }
 
 function RoutePill({ children }: { children: React.ReactNode }) {

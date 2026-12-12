@@ -67,11 +67,15 @@ export type TQuotationRoute = {
 
 export type TQuotationIncludedServices = {
   guide: boolean;
+  /** Synced from `ziyarahPricingMode` for PDF checklist compatibility. */
   ziyarah: boolean;
   train: boolean;
   manager: boolean;
   esim: boolean;
 };
+
+/** Controls whether quote shows without, with, or both ziyarah price paths. */
+export type TZiyarahPricingMode = "without" | "with" | "both";
 
 export type TQuotationCustomIncludedService = {
   id: string;
@@ -92,6 +96,10 @@ export type TQuotationFlightFamily = {
   flightYouth: number;
   flightChild: number;
   flightInfant: number;
+  flightAdultQuantity: number;
+  flightYouthQuantity: number;
+  flightChildQuantity: number;
+  flightInfantQuantity: number;
   rawItinerary: string;
   flightSegments: TQuotationFlightSegment[];
   flightItineraryMode: TFlightItineraryInputMode;
@@ -111,6 +119,14 @@ export type TQuotationOption = {
   flightChild: number;
   /** @deprecated Prefer `flightFamilies[0]`; kept for templates/API sync. */
   flightInfant: number;
+  /** @deprecated Prefer `flightFamilies[0]`; kept for templates/API sync. */
+  flightAdultQuantity: number;
+  /** @deprecated Prefer `flightFamilies[0]`; kept for templates/API sync. */
+  flightYouthQuantity: number;
+  /** @deprecated Prefer `flightFamilies[0]`; kept for templates/API sync. */
+  flightChildQuantity: number;
+  /** @deprecated Prefer `flightFamilies[0]`; kept for templates/API sync. */
+  flightInfantQuantity: number;
   /** One or more independent flight sections (Add Family). */
   flightFamilies: TQuotationFlightFamily[];
   hotels: TQuotationHotel[];
@@ -119,8 +135,10 @@ export type TQuotationOption = {
   visaHoliday: TQuotationVisaLine;
   visaSaudiTourist: TQuotationVisaLine;
   transferCost: number;
-  /** Cost applied when `includedServices.ziyarah` is true. */
+  /** Ziyarah add-on cost used for `with` and `both` pricing modes. */
   ziyarahCost: number;
+  /** Prefer this over the legacy ziyarah checkbox for pricing display. */
+  ziyarahPricingMode: TZiyarahPricingMode;
   includedServices: TQuotationIncludedServices;
   customIncludedServices: TQuotationCustomIncludedService[];
   vehicleName: string;

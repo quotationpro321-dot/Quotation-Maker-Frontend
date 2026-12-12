@@ -1,4 +1,7 @@
-import { calculateTotalQuoteValue } from "@/features/quotations/calculator/lib/calculate-quotation";
+import {
+  calculateTotalQuoteValue,
+  formatQuotationMoney,
+} from "@/features/quotations/calculator/lib/calculate-quotation";
 import {
   UMRAH_BANK_DETAILS,
   UMRAH_CANCELLATION_NOTES,
@@ -14,11 +17,7 @@ import { ClassicUmrahPageShell } from "./classic-umrah-page-shell";
 const DEPOSIT_ROWS = ["First Deposit", "Second Deposit", "Final Deposit"] as const;
 
 function formatWholeMoney(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
+  return formatQuotationMoney(value, currency);
 }
 
 function TealTableHeader({ children }: { children: React.ReactNode }) {

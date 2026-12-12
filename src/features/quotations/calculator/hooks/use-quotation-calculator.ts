@@ -29,6 +29,10 @@ import {
 } from "@/features/quotations/calculator/lib/quotation-calculator-storage";
 import { getDefaultIncludedServices } from "@/features/quotations/calculator/lib/quotation-transfer.constants";
 import {
+  isZiyarahServiceIncluded,
+  resolveZiyarahPricingMode,
+} from "@/features/quotations/calculator/lib/quotation-ziyarah-pricing";
+import {
   prepareDraftForSave,
   quotationDetailToDraft,
 } from "@/features/quotations/lib/quotation-api-mapper";
@@ -164,14 +168,22 @@ function normalizeOption(
     ...family,
     flightSegments: (family.flightSegments ?? []).map(normalizeFlightSegment),
   }));
+  const includedServices = normalizeIncludedServices(
+    option.includedServices,
+    calculatorType,
+  );
+  const ziyarahPricingMode = resolveZiyarahPricingMode({
+    ziyarahPricingMode: option.ziyarahPricingMode,
+    includedServices,
+  });
 
   return {
     ...option,
     ...syncOptionFromFlightFamilies(flightFamilies),
-    includedServices: normalizeIncludedServices(
-      option.includedServices,
-      calculatorType,
-    ),
+    includedServices: {
+      ...includedServices,
+      ziyarah: isZiyarahServiceIncluded(ziyarahPricingMode),
+    },
     customIncludedServices: normalizeCustomIncludedServices(
       option.customIncludedServices,
     ),
@@ -181,6 +193,7 @@ function normalizeOption(
     hotels: resolveHotels(option),
     visaSaudiTourist: option.visaSaudiTourist ?? { pax: 0, cost: 0 },
     ziyarahCost: option.ziyarahCost ?? 0,
+    ziyarahPricingMode,
     flightSectionEnabled: option.flightSectionEnabled ?? true,
     hotelSectionEnabled: option.hotelSectionEnabled ?? true,
     visaSectionEnabled: option.visaSectionEnabled ?? true,
@@ -380,9 +393,8 @@ export function useQuotationCalculator({
   const addOption = useCallback(() => {
     setDraft((prev) =>
       updateActiveCalculatorTypeState(prev, (state) => {
-        const source =
-          state.options[state.activeOptionIndex] ??
-          state.options[state.options.length - 1];
+        // Always clone the last option (1→2, 2→3, 3→4).
+        const source = state.options[state.options.length - 1];
         const newOption = source
           ? createOptionFromPrevious(source)
           : createInitialOption("Option 1", prev.calculatorType);

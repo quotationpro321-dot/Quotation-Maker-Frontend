@@ -119,6 +119,10 @@ export function QuotationSummaryPanel({
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Without ziyarah
             </p>
+          ) : totals.includesZiyarahInPrimary ? (
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              With ziyarah
+            </p>
           ) : null}
           <div className="flex justify-between">
             <span className="text-muted-foreground">Service total</span>

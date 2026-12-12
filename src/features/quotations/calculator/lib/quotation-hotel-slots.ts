@@ -91,8 +91,13 @@ export function isCatalogArea(
   hotel: TQuotationHotel,
   areas: THotelAreaDto[],
 ): boolean {
-  if (!hotel.areaSlug) return false;
-  return areas.some((area) => area.slug === hotel.areaSlug);
+  const slug = resolveHotelAreaSlug(hotel, areas);
+  if (!slug) return false;
+  // Prefer explicit areaSlug; also accept location that exactly matches a catalog area.
+  if (hotel.areaSlug) return areas.some((area) => area.slug === hotel.areaSlug);
+  return areas.some(
+    (area) => area.slug === slug && area.name === hotel.location.trim(),
+  );
 }
 
 export function getCustomLocationValue(

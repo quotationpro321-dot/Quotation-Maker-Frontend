@@ -1,36 +1,24 @@
-import { calculateTotalQuoteValue } from "@/features/quotations/calculator/lib/calculate-quotation";
+import {
+  calculateTotalQuoteValue,
+  formatQuotationMoney,
+} from "@/features/quotations/calculator/lib/calculate-quotation";
 import {
   UMRAH_BANK_DETAILS,
   UMRAH_CANCELLATION_NOTES,
   UMRAH_CANCELLATION_ROWS,
+  UMRAH_PDF_CREAM,
+  UMRAH_PDF_GOLD_BORDER,
   UMRAH_PDF_RED,
   UMRAH_PDF_TEAL,
 } from "@/features/quotations/calculator/lib/quotation-classic-umrah-copy";
+import { hasExportableCustomerNote } from "@/features/quotations/calculator/lib/quotation-customer-note";
 import type { TQuotationOption } from "@/types/quotation.type";
 
 import { ClassicUmrahContactFooter } from "./classic-umrah-contact-footer";
 import { ClassicUmrahPageShell } from "./classic-umrah-page-shell";
+import { ClassicUmrahSectionPill } from "./classic-umrah-primitives";
 
 const DEPOSIT_ROWS = ["First Deposit", "Second Deposit", "Final Deposit"] as const;
-
-function formatWholeMoney(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
-}
-
-function TealTableHeader({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="border border-slate-900 px-3 py-1.5 text-center text-[14px] font-bold text-white"
-      style={{ backgroundColor: UMRAH_PDF_TEAL }}
-    >
-      {children}
-    </div>
-  );
-}
 
 export function ClassicUmrahFinalPage({
   option,
@@ -46,33 +34,89 @@ export function ClassicUmrahFinalPage({
   consultantDesignation: string;
 }) {
   const totalQuoteValue = calculateTotalQuoteValue(option);
-  const zero = formatWholeMoney(0, currency);
+  const zero = formatQuotationMoney(0, currency);
+  const showCustomerNote = hasExportableCustomerNote(option);
 
   return (
-    <ClassicUmrahPageShell hideFooterStrip>
-      <div>
-        <TealTableHeader>Payment Plan:</TealTableHeader>
-        {DEPOSIT_ROWS.map((label) => (
-          <div key={label} className="flex border border-t-0 border-slate-900 text-[12.5px]">
-            <div className="w-[130px] border-r border-slate-900 px-2 py-1">{label}</div>
-            <div className="w-[130px] border-r border-slate-900 px-2 py-1 text-center">
-              <span className="rounded bg-slate-100 px-2">—</span>
+    <ClassicUmrahPageShell>
+      {showCustomerNote ? (
+        <>
+          <ClassicUmrahSectionPill className="pt-1 pb-2">
+            Customer Notes
+          </ClassicUmrahSectionPill>
+          <div
+            className="mb-4 overflow-hidden rounded-md border"
+            style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+          >
+            <div
+              className="px-3 py-1.5 text-center text-[13px] font-bold text-white"
+              style={{ backgroundColor: UMRAH_PDF_TEAL }}
+            >
+              Important information
             </div>
-            <div className="flex-1 border-r border-slate-900 px-2 py-1">
+            <div
+              className="px-4 py-3 text-[12.5px] leading-relaxed text-slate-900"
+              style={{ backgroundColor: UMRAH_PDF_CREAM }}
+            >
+              <p className="whitespace-pre-line">{option.customerNote.trim()}</p>
+            </div>
+          </div>
+        </>
+      ) : null}
+
+      <ClassicUmrahSectionPill className="pt-1 pb-3">
+        Payment Plan:
+      </ClassicUmrahSectionPill>
+
+      <div
+        className="overflow-hidden rounded-md border"
+        style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+      >
+        {DEPOSIT_ROWS.map((label) => (
+          <div
+            key={label}
+            className="grid grid-cols-4 border-b text-[12px] last:border-b-0"
+            style={{
+              borderColor: UMRAH_PDF_GOLD_BORDER,
+              backgroundColor: UMRAH_PDF_CREAM,
+              color: UMRAH_PDF_TEAL,
+            }}
+          >
+            <div className="border-r px-3 py-2 font-semibold" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
+              {label}
+            </div>
+            <div className="border-r px-3 py-2 text-center" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
+              —
+            </div>
+            <div className="border-r px-3 py-2" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
               {zero} PP x 0
             </div>
-            <div className="w-[150px] px-2 py-1">{zero}</div>
+            <div className="px-3 py-2 text-right font-semibold">{zero}</div>
           </div>
         ))}
-        <div className="flex border border-t-0 border-slate-900 text-[12.5px] font-bold">
-          <div className="flex-1 border-r border-slate-900 px-2 py-1 text-right">
+        <div
+          className="grid grid-cols-4 border-t text-[12px] font-bold"
+          style={{
+            borderColor: UMRAH_PDF_GOLD_BORDER,
+            backgroundColor: UMRAH_PDF_CREAM,
+            color: UMRAH_PDF_TEAL,
+          }}
+        >
+          <div className="col-span-3 border-r px-3 py-2 text-right" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
             Total Quote Value
           </div>
-          <div className="w-[150px] px-2 py-1 text-right">
-            {formatWholeMoney(totalQuoteValue, currency)}
+          <div className="px-3 py-2 text-right">
+            {formatQuotationMoney(totalQuoteValue, currency)}
           </div>
         </div>
-        <div className="space-y-0.5 border border-t-0 border-slate-900 px-3 py-2 text-center text-[12.5px]">
+        <div
+          className="space-y-0.5 border-t px-3 py-3 text-center text-[12px]"
+          style={{
+            borderColor: UMRAH_PDF_GOLD_BORDER,
+            backgroundColor: UMRAH_PDF_CREAM,
+            color: UMRAH_PDF_TEAL,
+          }}
+        >
           <p className="font-bold">{UMRAH_BANK_DETAILS.title}</p>
           <p>{UMRAH_BANK_DETAILS.companyName}</p>
           <p>{UMRAH_BANK_DETAILS.accountNumber}</p>
@@ -81,22 +125,37 @@ export function ClassicUmrahFinalPage({
         </div>
       </div>
 
-      <div className="pt-8">
-        <TealTableHeader>Cancellation Information:</TealTableHeader>
+      <ClassicUmrahSectionPill className="pt-8 pb-3">
+        Cancellation Information:
+      </ClassicUmrahSectionPill>
+
+      <div
+        className="overflow-hidden rounded-md border"
+        style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+      >
         {UMRAH_CANCELLATION_ROWS.map((row) => (
           <div
             key={row.label}
-            className="flex border border-t-0 border-slate-900 text-[12.5px]"
+            className="grid grid-cols-2 border-b text-[12px] last:border-b-0"
+            style={{
+              borderColor: UMRAH_PDF_GOLD_BORDER,
+              backgroundColor: UMRAH_PDF_CREAM,
+              color: UMRAH_PDF_TEAL,
+            }}
           >
-            <div className="w-[130px] border-r border-slate-900 px-2 py-1 text-center font-bold">
+            <div className="border-r px-3 py-2 text-center font-bold" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
               {row.label}
             </div>
-            <div className="flex-1 px-2 py-1 text-center">{row.value}</div>
+            <div className="px-3 py-2 text-center">{row.value}</div>
           </div>
         ))}
         <div
-          className="space-y-2 border border-t-0 border-slate-900 px-4 py-3 text-center text-[10.5px] italic leading-snug"
-          style={{ color: UMRAH_PDF_RED }}
+          className="space-y-2 border-t px-4 py-3 text-center text-[10.5px] italic leading-snug"
+          style={{
+            borderColor: UMRAH_PDF_GOLD_BORDER,
+            backgroundColor: UMRAH_PDF_CREAM,
+            color: UMRAH_PDF_RED,
+          }}
         >
           {UMRAH_CANCELLATION_NOTES.map((note) => (
             <p key={note.slice(0, 32)}>{note}</p>

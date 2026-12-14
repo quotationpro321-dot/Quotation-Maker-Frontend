@@ -16,6 +16,10 @@ import {
 } from "@/features/quotations/calculator/lib/quotation-section-export";
 import { formatTransferRouteEndpoint } from "@/features/quotations/calculator/lib/quotation-transfer.constants";
 import { listCheckedIncludedServiceLabels } from "@/features/quotations/calculator/lib/quotation-custom-included-services";
+import {
+  resolveZiyarahPricingMode,
+  usesZiyarahCost,
+} from "@/features/quotations/calculator/lib/quotation-ziyarah-pricing";
 import type { TQuotationTemplateProps } from "@/features/quotations/calculator/lib/quotation-template.types";
 import { QuotationFlightItineraryImagePreview } from "@/features/quotations/calculator/ui/quotation-flight-itinerary-image-preview";
 
@@ -214,7 +218,8 @@ export function QuotationTemplateContent({
               Transfer cost: {formatQuotationMoney(option.transferCost, currency)}
             </p>
           ) : null}
-          {option.includedServices.ziyarah && (option.ziyarahCost ?? 0) > 0 ? (
+          {usesZiyarahCost(resolveZiyarahPricingMode(option)) &&
+          (option.ziyarahCost ?? 0) > 0 ? (
             <p className="text-sm font-medium">
               Ziyarah cost:{" "}
               {formatQuotationMoney(option.ziyarahCost ?? 0, currency)}

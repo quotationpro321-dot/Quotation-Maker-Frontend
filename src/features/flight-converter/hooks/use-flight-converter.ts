@@ -13,6 +13,7 @@ import {
 import {
   countMissingReferences,
   excludeReferenceWarnings,
+  normalizeParseItineraryResponse,
 } from "@/features/flight-converter/lib/apply-reference-data";
 import { useReferenceResolution } from "@/features/flight-converter/hooks/use-reference-resolution";
 import {
@@ -65,7 +66,7 @@ export function useFlightConverter() {
         options: { timeFormat, showOperatedBy: true },
       }).unwrap();
 
-      const data = res.data;
+      const data = normalizeParseItineraryResponse(res.data);
       setParseResult(data);
       setEditableSegments(cloneSegments(data.segments));
 
@@ -73,7 +74,7 @@ export function useFlightConverter() {
       const missingCount = countMissingReferences(data);
 
       if (data.errors.length > 0) {
-        toast.error(data.errors[0].message);
+        toast.error(data.errors[0]?.message ?? "Could not parse itinerary.");
       } else if (missingCount > 0) {
         toast.warning(
           `${missingCount} airline/airport code(s) are not in the database. Add them below.`,

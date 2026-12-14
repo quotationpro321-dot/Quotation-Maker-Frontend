@@ -61,6 +61,7 @@ const hotelInputClass = "h-10 w-full rounded! text-sm";
 const hotelSelectTriggerClass = "h-10! w-full rounded! text-sm";
 
 type THotelAccommodationRowProps = {
+  optionId: string;
   slotIndex: number;
   hotel: TQuotationHotel;
   areas: THotelAreaDto[];
@@ -73,6 +74,7 @@ type THotelAccommodationRowProps = {
 };
 
 function HotelAccommodationRow({
+  optionId,
   slotIndex,
   hotel,
   areas,
@@ -102,6 +104,7 @@ function HotelAccommodationRow({
   const {
     data: hotelsResponse,
     isLoading: hotelsLoading,
+    isFetching: hotelsFetching,
     isError: hotelsError,
   } = useListHotelsByAreaQuery(
     {
@@ -109,10 +112,11 @@ function HotelAccommodationRow({
       area: areaSlug ?? "",
       calculatorType,
     },
-    { skip: !selectedArea },
+    { skip: !selectedArea?.id },
   );
 
   const hotels = hotelsResponse?.data ?? [];
+  const hotelsPending = Boolean(selectedArea) && (hotelsLoading || hotelsFetching);
 
   useEffect(() => {
     if (hotelsError) {
@@ -171,13 +175,13 @@ function HotelAccommodationRow({
   };
 
   const catalogAreaSelected = isCatalogArea(hotel, areas);
-  const selectedAreaId = catalogAreaSelected
-    ? (areas.find((area) => area.slug === hotel.areaSlug)?.id ?? "")
-    : "";
+  const selectedAreaId =
+    catalogAreaSelected && selectedArea ? selectedArea.id : "";
   const customLocationValue = getCustomLocationValue(hotel, areas);
   const customHotelValue = getCustomHotelValue(hotel, hotels);
   const catalogHotelSelected = isCatalogHotel(hotel, hotels);
   const hasLocation = Boolean(hotel.location.trim());
+  const hotelSelectKey = `${optionId}-${slotIndex}-${selectedArea?.id ?? "no-area"}`;
 
   const distanceLabel = showsHotelDistance(areaSlug)
     ? hotel.distance || "Select hotel"
@@ -238,16 +242,17 @@ function HotelAccommodationRow({
         <div className="space-y-2">
           <Label>Hotel</Label>
           <Select
+            key={hotelSelectKey}
             value={catalogHotelSelected ? hotel.name : undefined}
             onValueChange={handleHotelSelect}
-            disabled={disabled || hotelsLoading || !areaSlug}
+            disabled={disabled || hotelsPending || !selectedArea}
           >
             <SelectTrigger className={hotelSelectTriggerClass}>
               <SelectValue
                 placeholder={
-                  !areaSlug
+                  !selectedArea
                     ? "Select area first"
-                    : hotelsLoading
+                    : hotelsPending
                       ? "Loading hotels…"
                       : "Select hotel"
                 }
@@ -451,7 +456,8 @@ export function QuotationHotelSection({
       >
         {option.hotels.map((hotel, slotIndex) => (
           <HotelAccommodationRow
-            key={`hotel-stay-${slotIndex}`}
+            key={`${option.id}-hotel-stay-${slotIndex}`}
+            optionId={option.id}
             slotIndex={slotIndex}
             hotel={hotel}
             areas={areas}

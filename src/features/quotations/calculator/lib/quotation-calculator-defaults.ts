@@ -7,6 +7,7 @@ import {
 } from "@/features/quotations/calculator/lib/quotation-flight-families";
 import { DEFAULT_HOTEL_STAY_COUNT } from "@/features/quotations/calculator/lib/quotation-hotel-slots";
 import { getDefaultIncludedServices } from "@/features/quotations/calculator/lib/quotation-transfer.constants";
+import { getDefaultZiyarahPricingMode } from "@/features/quotations/calculator/lib/quotation-ziyarah-pricing";
 import type {
   TQuotationCalculatorType,
   TQuotationDraft,
@@ -71,6 +72,7 @@ export function createInitialOption(
     visaSaudiTourist: { pax: 0, cost: 0 },
     transferCost: 0,
     ziyarahCost: 0,
+    ziyarahPricingMode: getDefaultZiyarahPricingMode(calculatorType),
     includedServices: getDefaultIncludedServices(calculatorType),
     customIncludedServices: [],
     vehicleName: "",
@@ -108,7 +110,27 @@ export function createRouteRow(): TQuotationRoute {
   return createRoute();
 }
 
-/** Copies all option fields from a source option; hotel slots stay empty for manual entry. */
+/** Clears location/hotel identity so the next option can pick different hotels. */
+function clearHotelLocationFields(hotel: TQuotationHotel): TQuotationHotel {
+  return {
+    name: "",
+    city: "",
+    country: "",
+    location: "",
+    distance: hotel.distance,
+    checkIn: hotel.checkIn,
+    checkOut: hotel.checkOut,
+    roomType: hotel.roomType,
+    board: hotel.board,
+    cost: hotel.cost,
+  };
+}
+
+/**
+ * Copies the previous option as-is for Add option.
+ * Hotel stay details (dates, board, room, cost, distance) are kept;
+ * only location/hotel identity fields are cleared.
+ */
 export function createOptionFromPrevious(
   source: TQuotationOption,
 ): TQuotationOption {
@@ -117,12 +139,20 @@ export function createOptionFromPrevious(
     ...family,
     id: crypto.randomUUID(),
   }));
+  const hotels = (copy.hotels?.length ? copy.hotels : createDefaultHotels()).map(
+    clearHotelLocationFields,
+  );
+  const routes = (copy.routes ?? []).map((route) => ({
+    ...route,
+    id: crypto.randomUUID(),
+  }));
 
   return {
     ...copy,
     id: crypto.randomUUID(),
     title: "",
-    hotels: createDefaultHotels(),
+    hotels,
+    routes,
     ...syncOptionFromFlightFamilies(flightFamilies),
     customIncludedServices: normalizeCustomIncludedServices(
       copy.customIncludedServices,

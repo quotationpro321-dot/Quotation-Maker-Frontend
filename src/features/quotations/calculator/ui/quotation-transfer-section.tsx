@@ -27,6 +27,12 @@ import {
   type TTransferRouteOption,
 } from "@/features/quotations/calculator/lib/quotation-transfer.constants";
 import {
+  isZiyarahServiceIncluded,
+  resolveZiyarahPricingMode,
+  showsDualZiyarahPricing,
+  ZIYARAH_PRICING_MODE_OPTIONS,
+} from "@/features/quotations/calculator/lib/quotation-ziyarah-pricing";
+import {
   QuotationSectionHeader,
   quotationSectionBodyClass,
 } from "@/features/quotations/calculator/ui/quotation-section-header";
@@ -38,6 +44,7 @@ import type {
   TQuotationCustomIncludedService,
   TQuotationIncludedServices,
   TQuotationOption,
+  TZiyarahPricingMode,
 } from "@/types/quotation.type";
 import { cn } from "@/lib/utils";
 
@@ -117,7 +124,9 @@ export function QuotationTransferSection({
   onUpdateRoute,
 }: TQuotationTransferSectionProps) {
   const sectionDisabled = !option.transferSectionEnabled;
-  const isZiyarahIncluded = option.includedServices.ziyarah;
+  const ziyarahPricingMode = resolveZiyarahPricingMode(option);
+  const showZiyarahCostInput = showsDualZiyarahPricing(ziyarahPricingMode);
+  const showZiyarahModeControls = calculatorType !== "holiday";
   const currencyPrefix = currency === "GBP" ? "£" : currency;
   const displayTransferCost = option.transferSectionEnabled
     ? option.transferCost
@@ -125,6 +134,9 @@ export function QuotationTransferSection({
   const catalogCalculatorType = toCatalogCalculatorType(calculatorType);
   const includedServiceOptions =
     getIncludedServiceOptionsForCalculatorType(calculatorType);
+  const withoutZiyarahCostLabel =
+    ziyarahPricingMode === "both" ? "Without Ziyarah" : "Transfer cost";
+  const ziyarahCostLabel = "Ziyarah";
 
   const {
     data: locationsResponse,
@@ -146,11 +158,23 @@ export function QuotationTransferSection({
     }
   }, [locationsError]);
 
-  const toggleIncludedService = (key: keyof TQuotationIncludedServices) => {
+  const toggleIncludedService = (
+    key: Exclude<keyof TQuotationIncludedServices, "ziyarah">,
+  ) => {
     onChange({
       includedServices: {
         ...option.includedServices,
         [key]: !option.includedServices[key],
+      },
+    });
+  };
+
+  const setZiyarahPricingMode = (mode: TZiyarahPricingMode) => {
+    onChange({
+      ziyarahPricingMode: mode,
+      includedServices: {
+        ...option.includedServices,
+        ziyarah: isZiyarahServiceIncluded(mode),
       },
     });
   };
@@ -203,8 +227,38 @@ export function QuotationTransferSection({
         className={`space-y-6 ${quotationSectionBodyClass(option.transferSectionEnabled)}`}
       >
         <div className="flex flex-wrap justify-end gap-3">
-          {isZiyarahIncluded ? (
-            <div className="relative w-full max-w-[180px]">
+          {showZiyarahCostInput ? (
+            <div className="w-full max-w-[180px] space-y-1">
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {ziyarahCostLabel}
+              </p>
+              <div className="relative">
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
+                  {currencyPrefix}
+                </span>
+                <Input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={option.ziyarahCost || ""}
+                  onChange={(e) =>
+                    onChange({
+                      ziyarahCost: Number.parseFloat(e.target.value) || 0,
+                    })
+                  }
+                  placeholder={ziyarahCostLabel}
+                  disabled={sectionDisabled}
+                  className={`${transferInputClass} pl-8`}
+                  aria-label={ziyarahCostLabel}
+                />
+              </div>
+            </div>
+          ) : null}
+          <div className="w-full max-w-[180px] space-y-1">
+            <p className="text-[11px] font-medium text-muted-foreground">
+              {withoutZiyarahCostLabel}
+            </p>
+            <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
                 {currencyPrefix}
               </span>
@@ -212,40 +266,48 @@ export function QuotationTransferSection({
                 type="number"
                 min={0}
                 step="0.01"
-                value={option.ziyarahCost || ""}
+                value={option.transferCost || ""}
                 onChange={(e) =>
                   onChange({
-                    ziyarahCost: Number.parseFloat(e.target.value) || 0,
+                    transferCost: Number.parseFloat(e.target.value) || 0,
                   })
                 }
-                placeholder="Ziyarah cost"
+                placeholder={withoutZiyarahCostLabel}
                 disabled={sectionDisabled}
                 className={`${transferInputClass} pl-8`}
-                aria-label="Ziyarah cost"
+                aria-label={withoutZiyarahCostLabel}
               />
             </div>
-          ) : null}
-          <div className="relative w-full max-w-[180px]">
-            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
-              {currencyPrefix}
-            </span>
-            <Input
-              type="number"
-              min={0}
-              step="0.01"
-              value={option.transferCost || ""}
-              onChange={(e) =>
-                onChange({
-                  transferCost: Number.parseFloat(e.target.value) || 0,
-                })
-              }
-              placeholder="Transfer cost"
-              disabled={sectionDisabled}
-              className={`${transferInputClass} pl-8`}
-              aria-label="Transfer cost"
-            />
           </div>
         </div>
+
+        {showZiyarahModeControls ? (
+          <div className="grid gap-3 border-b border-border pb-6 sm:grid-cols-3">
+            {ZIYARAH_PRICING_MODE_OPTIONS.map((modeOption) => {
+              const isSelected = ziyarahPricingMode === modeOption.value;
+              return (
+                <button
+                  key={modeOption.value}
+                  type="button"
+                  disabled={sectionDisabled}
+                  onClick={() => setZiyarahPricingMode(modeOption.value)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    includedServiceCellClass,
+                    "cursor-pointer justify-center text-center transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                    isSelected
+                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                      : "hover:border-brand-primary/50 hover:bg-brand-primary/5",
+                  )}
+                >
+                  <span className={cn(includedServiceLabelClass, "text-center")}>
+                    {modeOption.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="grid gap-3 border-b border-border pb-6 sm:grid-cols-2 lg:grid-cols-4">
           {includedServiceOptions.map((service) => (

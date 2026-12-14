@@ -43,7 +43,7 @@ export const QUOTATION_TEMPLATES: TQuotationTemplateMeta[] = [
   {
     id: "classic",
     name: "Alsama",
-    description: "Umrah cover and introduction pages; package details follow in export.",
+    description: "Updated Alsama Umrah layout with framed pages and package details.",
     component: StubClassicTemplate,
   },
   {

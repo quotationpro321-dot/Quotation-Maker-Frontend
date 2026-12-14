@@ -1,3 +1,4 @@
+import { getDefaultZiyarahPricingMode } from "@/features/quotations/calculator/lib/quotation-ziyarah-pricing";
 import type {
   TQuotationCalculatorType,
   TQuotationIncludedServices,
@@ -22,17 +23,23 @@ export const HOLIDAY_DEFAULT_INCLUDED_SERVICES: TQuotationIncludedServices = {
 export function getDefaultIncludedServices(
   calculatorType: TQuotationCalculatorType = "umrah",
 ): TQuotationIncludedServices {
-  return calculatorType === "holiday"
-    ? { ...HOLIDAY_DEFAULT_INCLUDED_SERVICES }
-    : { ...DEFAULT_INCLUDED_SERVICES };
+  const defaults =
+    calculatorType === "holiday"
+      ? HOLIDAY_DEFAULT_INCLUDED_SERVICES
+      : DEFAULT_INCLUDED_SERVICES;
+
+  return {
+    ...defaults,
+    ziyarah: getDefaultZiyarahPricingMode(calculatorType) !== "without",
+  };
 }
 
+/** Built-in checkboxes excluding ziyarah (handled by pricing mode). */
 export const INCLUDED_SERVICE_OPTIONS: Array<{
-  id: keyof TQuotationIncludedServices;
+  id: Exclude<keyof TQuotationIncludedServices, "ziyarah">;
   label: string;
 }> = [
   { id: "guide", label: "Local guide" },
-  { id: "ziyarah", label: "Ziyarah included" },
   { id: "train", label: "Haramain train" },
   { id: "manager", label: "Umrah manager" },
   { id: "esim", label: "Complimentary eSIM" },

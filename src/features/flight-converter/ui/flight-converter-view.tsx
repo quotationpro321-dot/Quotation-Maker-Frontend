@@ -149,16 +149,16 @@ export function FlightConverterView() {
               </CardContent>
             </Card>
 
-            {parseResult && parseResult.meta.segmentCount > 0 && (
+            {parseResult && (parseResult.meta?.segmentCount ?? 0) > 0 && (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Check
                   className="size-3.5 shrink-0 text-brand-secondary"
                   aria-hidden
                 />
-                Parsed {parseResult.meta.segmentCount} segment(s) as{" "}
+                Parsed {parseResult.meta?.segmentCount} segment(s) as{" "}
                 {parseResult.format}
-                {parseResult.meta.skippedLineCount > 0 &&
-                  ` · ${parseResult.meta.skippedLineCount} line(s) skipped`}
+                {(parseResult.meta?.skippedLineCount ?? 0) > 0 &&
+                  ` · ${parseResult.meta?.skippedLineCount} line(s) skipped`}
               </p>
             )}
           </section>

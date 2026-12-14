@@ -1,19 +1,24 @@
 import type { NormalizedSegment } from "@/features/flight-converter/types/flight-converter.types";
 import { AirlineLogo } from "@/features/flight-converter/ui/airline-logo";
-import { UMRAH_PDF_TEAL } from "@/features/quotations/calculator/lib/quotation-classic-umrah-copy";
+import {
+  UMRAH_PDF_TABLE_BORDER,
+  UMRAH_PDF_TABLE_CELL,
+  UMRAH_PDF_TEAL,
+} from "@/features/quotations/calculator/lib/quotation-classic-umrah-copy";
 
 /** Fixed column widths (px) tuned to fill the A4 flights page exactly. */
 const COLUMN_WIDTHS = {
-  logo: 66,
-  date: 58,
-  airline: 70,
-  flightNo: 52,
-  depart: 48,
-  from: 132,
-  arrive: 56,
-  at: 130,
-  duration: 72,
-  transit: 70,
+  logo: 58,
+  date: 54,
+  airline: 62,
+  flightNo: 48,
+  operatedBy: 62,
+  depart: 46,
+  from: 118,
+  arrive: 50,
+  at: 118,
+  duration: 58,
+  transit: 58,
 } as const;
 
 const TABLE_WIDTH = Object.values(COLUMN_WIDTHS).reduce((sum, w) => sum + w, 0);
@@ -23,6 +28,7 @@ const HEADERS: Array<{ key: keyof typeof COLUMN_WIDTHS; label: string }> = [
   { key: "date", label: "Date" },
   { key: "airline", label: "Airline" },
   { key: "flightNo", label: "Flight No" },
+  { key: "operatedBy", label: "Operated By" },
   { key: "depart", label: "Depart" },
   { key: "from", label: "From" },
   { key: "arrive", label: "Arrive" },
@@ -41,83 +47,119 @@ function splitArrivalDisplay(display: string): {
 }
 
 const cellBase =
-  "border border-slate-400 align-middle px-1.5 py-2 text-center text-[10px] leading-tight break-words overflow-hidden";
-
-/** Matches the calculator itinerary preview's alternate-row shade. */
-const ROW_ALT_BG = "#F5F5F5";
-const ROW_BG = "#ffffff";
+  "align-middle px-1.5 py-2.5 text-center text-[9.5px] font-semibold leading-tight break-words overflow-hidden";
+const gridLine = `1.5px solid ${UMRAH_PDF_TABLE_BORDER}`;
 
 export function ClassicUmrahFlightsTable({
   segments,
   headerColor = UMRAH_PDF_TEAL,
 }: {
   segments: NormalizedSegment[];
-  /** Header band color so other brands (e.g. SkyGuru) can reuse this table. */
   headerColor?: string;
 }) {
+  const lastColIndex = HEADERS.length - 1;
+
   return (
-    <table
-      className="border-collapse"
-      style={{ width: TABLE_WIDTH, tableLayout: "fixed" }}
+    <div
+      className="overflow-hidden rounded-[10px]"
+      style={{
+        width: TABLE_WIDTH,
+        border: gridLine,
+        backgroundColor: UMRAH_PDF_TABLE_BORDER,
+      }}
     >
-      <colgroup>
-        {HEADERS.map((header) => (
-          <col key={header.key} style={{ width: COLUMN_WIDTHS[header.key] }} />
-        ))}
-      </colgroup>
-
-      <thead>
-        <tr style={{ backgroundColor: headerColor }}>
+      <table
+        className="border-separate"
+        style={{
+          width: "100%",
+          tableLayout: "fixed",
+          borderSpacing: 0,
+          borderCollapse: "separate",
+        }}
+      >
+        <colgroup>
           {HEADERS.map((header) => (
-            <th
-              key={header.key}
-              className="border border-slate-400 px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-white"
-            >
-              {header.label}
-            </th>
+            <col key={header.key} style={{ width: COLUMN_WIDTHS[header.key] }} />
           ))}
-        </tr>
-      </thead>
+        </colgroup>
 
-      <tbody>
-        {segments.map((seg, index) => {
-          const arrival = splitArrivalDisplay(seg.arrivalDisplay);
-          const isAlt = index % 2 === 1;
+        <thead>
+          <tr>
+            {HEADERS.map((header, colIndex) => (
+              <th
+                key={header.key}
+                className="px-1.5 py-2.5 text-center text-[9.5px] font-bold leading-tight text-white"
+                style={{
+                  backgroundColor: headerColor,
+                  borderRight:
+                    colIndex < lastColIndex ? gridLine : "none",
+                  borderBottom: gridLine,
+                }}
+              >
+                {header.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
 
-          return (
-            <tr
-              key={`${seg.segmentOrder}-${index}`}
-              style={{ backgroundColor: isAlt ? ROW_ALT_BG : ROW_BG }}
-            >
-              <td className={cellBase}>
-                <div className="mx-auto flex h-6 max-w-full items-center justify-center">
-                  <AirlineLogo segment={seg} maxHeightPx={24} />
-                </div>
-              </td>
-              <td className={cellBase}>{seg.departureDateDisplay}</td>
-              <td className={cellBase}>{seg.airlineName}</td>
-              <td className={cellBase}>{seg.flightNumber}</td>
-              <td className={`${cellBase} font-semibold`}>{seg.departureTime}</td>
-              <td className={cellBase}>
-                {seg.fromName} ({seg.fromCode})
-              </td>
-              <td className={`${cellBase} font-semibold`}>
-                {arrival.time}
-                {arrival.note ? (
-                  <span className="mt-0.5 block text-[8px] font-medium italic text-slate-500">
-                    ({arrival.note})
-                  </span>
-                ) : null}
-              </td>
-              <td className={cellBase}>
-                {seg.toName} ({seg.toCode})
-              </td>
-              <td className={cellBase}>{seg.durationDisplay}</td>
-              <td className={cellBase}>{seg.transitDisplay}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+        <tbody>
+          {segments.map((seg, rowIndex) => {
+            const arrival = splitArrivalDisplay(seg.arrivalDisplay);
+            const isLastRow = rowIndex === segments.length - 1;
+            const cellStyle = (colIndex: number) => ({
+              backgroundColor: UMRAH_PDF_TABLE_CELL,
+              color: "#000000",
+              borderRight: colIndex < lastColIndex ? gridLine : "none",
+              borderBottom: isLastRow ? "none" : gridLine,
+            });
+
+            return (
+              <tr key={`${seg.segmentOrder}-${rowIndex}`}>
+                <td className={cellBase} style={cellStyle(0)}>
+                  <div className="mx-auto flex h-6 max-w-full items-center justify-center">
+                    <AirlineLogo segment={seg} maxHeightPx={22} />
+                  </div>
+                </td>
+                <td className={cellBase} style={cellStyle(1)}>
+                  {seg.departureDateDisplay}
+                </td>
+                <td className={cellBase} style={cellStyle(2)}>
+                  {seg.airlineName}
+                </td>
+                <td className={cellBase} style={cellStyle(3)}>
+                  {seg.flightNumber}
+                </td>
+                <td className={cellBase} style={cellStyle(4)}>
+                  {seg.airlineName}
+                </td>
+                <td className={cellBase} style={cellStyle(5)}>
+                  {seg.departureTime}
+                </td>
+                <td className={cellBase} style={cellStyle(6)}>
+                  {seg.fromName} ({seg.fromCode})
+                </td>
+                <td className={cellBase} style={cellStyle(7)}>
+                  {arrival.time}
+                  {arrival.note ? (
+                    <span className="mt-0.5 block text-[8px] font-medium italic opacity-70">
+                      ({arrival.note})
+                    </span>
+                  ) : null}
+                </td>
+                <td className={cellBase} style={cellStyle(8)}>
+                  {seg.toName} ({seg.toCode})
+                </td>
+                <td className={cellBase} style={cellStyle(9)}>
+                  {seg.durationDisplay}
+                </td>
+                <td className={cellBase} style={cellStyle(10)}>
+                  {seg.transitDisplay || "—"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

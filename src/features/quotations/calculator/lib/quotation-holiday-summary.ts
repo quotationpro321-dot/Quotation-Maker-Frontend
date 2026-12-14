@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, isValid, parse } from "date-fns";
 
+import { formatQuotationMoney } from "@/features/quotations/calculator/lib/calculate-quotation";
 import {
   isFlightSectionExported,
   isHotelSectionExported,
@@ -80,9 +81,5 @@ export function getHolidayPackageHighlights(option: TQuotationOption): string[] 
 }
 
 export function formatHolidayWholeMoney(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
+  return formatQuotationMoney(value, currency);
 }

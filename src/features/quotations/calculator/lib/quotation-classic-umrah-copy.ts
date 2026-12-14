@@ -4,7 +4,20 @@
  */
 
 export const UMRAH_PDF_TEAL = "#24595f";
+export const UMRAH_PDF_PILL_TEAL_FROM = "#1e656b";
+export const UMRAH_PDF_PILL_TEAL_TO = "#029ba3";
+export const UMRAH_PDF_PILL_BORDER = "#d69400";
+/** Gold frame used by flights itinerary table borders. */
+export const UMRAH_PDF_TABLE_BORDER = "#d69400";
+/** Body cell fill for flights itinerary table. */
+export const UMRAH_PDF_TABLE_CELL = "#f2ebd9";
+export const UMRAH_PDF_CREAM = "#e8d5b0";
+export const UMRAH_PDF_GOLD = "#c9a227";
+export const UMRAH_PDF_GOLD_BORDER = "#b09e70";
 export const UMRAH_PDF_RED = "#c00000";
+
+/** Horizontal teal gradient used by section title pills. */
+export const UMRAH_PDF_PILL_GRADIENT = `linear-gradient(90deg, ${UMRAH_PDF_PILL_TEAL_FROM} 0%, ${UMRAH_PDF_PILL_TEAL_TO} 100%)`;
 
 export const UMRAH_INVITE_LINE =
   "[With great pleasure, we invite you to explore our exclusive Umrah packages, each thoughtfully crafted to make your pilgrimage a truly blessed experience]";

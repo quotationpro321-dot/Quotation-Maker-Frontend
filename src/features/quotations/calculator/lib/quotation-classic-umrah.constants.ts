@@ -16,6 +16,10 @@ export const UMRAH_QUOTATION_ASSETS = {
   coverPage: "/quotations/umrah/cover-page.png",
   experienceCollage: "/quotations/umrah/experience-collage.jpeg",
   logo: "/Alsama-logo.png",
+  pageFrame: "/quotations/umrah/page-frame.png",
+  transferFrame: "/quotations/umrah/transfer-frame.png",
+  cornerTopRight: "/quotations/umrah/corner-top-right.png",
+  cornerBottomRight: "/quotations/umrah/corner-bottom-right.png",
 } as const;
 
 export const UMRAH_INTRO_PARAGRAPHS = [

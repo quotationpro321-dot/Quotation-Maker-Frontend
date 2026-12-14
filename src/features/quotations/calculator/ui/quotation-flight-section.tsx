@@ -47,6 +47,7 @@ import {
   syncOptionFromFlightFamilies,
   updateFlightFamilyInList,
   type TFlightFamilyPriceField,
+  type TFlightFamilyQuantityField,
 } from "@/features/quotations/calculator/lib/quotation-flight-families";
 import {
   compressFlightItineraryImage,
@@ -230,11 +231,31 @@ function FlightFamilyBlock({
     });
   }, []);
 
-  const priceFields: Array<[string, TFlightFamilyPriceField]> = [
-    ["Adult price", "flightAdult"],
-    ["Youth price", "flightYouth"],
-    ["Child price", "flightChild"],
-    ["Infant price", "flightInfant"],
+  const priceFields: Array<{
+    label: string;
+    priceField: TFlightFamilyPriceField;
+    quantityField: TFlightFamilyQuantityField;
+  }> = [
+    {
+      label: "Adult",
+      priceField: "flightAdult",
+      quantityField: "flightAdultQuantity",
+    },
+    {
+      label: "Youth",
+      priceField: "flightYouth",
+      quantityField: "flightYouthQuantity",
+    },
+    {
+      label: "Child",
+      priceField: "flightChild",
+      quantityField: "flightChildQuantity",
+    },
+    {
+      label: "Infant",
+      priceField: "flightInfant",
+      quantityField: "flightInfantQuantity",
+    },
   ];
 
   return (
@@ -482,22 +503,46 @@ function FlightFamilyBlock({
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {priceFields.map(([label, field]) => (
-          <div key={field} className="space-y-2">
+        {priceFields.map(({ label, priceField, quantityField }) => (
+          <div key={priceField} className="space-y-2">
             <Label>{label}</Label>
-            <Input
-              type="number"
-              min={0}
-              step="0.01"
-              value={family[field] || ""}
-              disabled={disabled}
-              onChange={(e) =>
-                onFamilyChange({
-                  [field]: Number.parseFloat(e.target.value) || 0,
-                })
-              }
-              className="rounded!"
-            />
+            <div className="grid grid-cols-[minmax(0,1fr)_4.5rem] gap-2">
+              <div className="space-y-1">
+                <p className="text-[11px] text-muted-foreground">Price</p>
+                <Input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={family[priceField] || ""}
+                  disabled={disabled}
+                  aria-label={`${label} price`}
+                  onChange={(e) =>
+                    onFamilyChange({
+                      [priceField]: Number.parseFloat(e.target.value) || 0,
+                    })
+                  }
+                  className="rounded!"
+                />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[11px] text-muted-foreground">Qty</p>
+                <Input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={family[quantityField] || ""}
+                  disabled={disabled}
+                  aria-label={`${label} quantity`}
+                  onChange={(e) =>
+                    onFamilyChange({
+                      [quantityField]:
+                        Number.parseInt(e.target.value, 10) || 0,
+                    })
+                  }
+                  className="rounded! text-center"
+                />
+              </div>
+            </div>
           </div>
         ))}
       </div>

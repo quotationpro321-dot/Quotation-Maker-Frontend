@@ -24,9 +24,7 @@ import {
 } from "./classic-umrah-page-shell";
 import { ClassicUmrahSectionPill } from "./classic-umrah-primitives";
 
-const FLIGHTS_TABLE_GUTTER_PX = 18;
-const FLIGHTS_TABLE_BLEED_PX =
-  CLASSIC_UMRAH_PAGE_MARGIN_PX - FLIGHTS_TABLE_GUTTER_PX;
+const FLIGHTS_TABLE_BLEED_PX = 0;
 const FLIGHTS_CONTENT_WIDTH_PX =
   QUOTATION_A4_WIDTH_PX - CLASSIC_UMRAH_PAGE_MARGIN_PX * 2;
 
@@ -129,7 +127,7 @@ export function ClassicUmrahFlightsPage({ option }: { option: TQuotationOption }
             </div>
           )
         ) : (
-          <div className="rounded-lg border border-dashed border-slate-300 px-5 py-10 text-center text-[13px] text-slate-500">
+          <div className="rounded border border-dashed border-slate-300 px-5 py-10 text-center text-[13px] text-slate-500">
             Flight itinerary will appear here once added in the calculator.
           </div>
         )}

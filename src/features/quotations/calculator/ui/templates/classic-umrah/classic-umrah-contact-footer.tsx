@@ -14,8 +14,6 @@ import {
   UMRAH_PDF_TEAL,
 } from "@/features/quotations/calculator/lib/quotation-classic-umrah-copy";
 
-import { CLASSIC_UMRAH_PAGE_MARGIN_PX } from "./classic-umrah-page-shell";
-
 function ContactRow({
   icon,
   text,
@@ -95,11 +93,7 @@ export function ClassicUmrahContactFooter({
 
       <div
         className="flex items-center justify-between px-6 py-2.5"
-        style={{
-          backgroundColor: UMRAH_PDF_TEAL,
-          marginLeft: -CLASSIC_UMRAH_PAGE_MARGIN_PX,
-          marginRight: -CLASSIC_UMRAH_PAGE_MARGIN_PX,
-        }}
+        style={{ backgroundColor: UMRAH_PDF_TEAL }}
       >
         <p className="text-[12px] font-semibold text-white">
           {UMRAH_CONSULTANT.website}

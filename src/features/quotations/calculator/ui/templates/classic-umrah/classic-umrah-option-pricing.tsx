@@ -12,7 +12,9 @@ import {
 import type { TQuotationOption } from "@/types/quotation.type";
 
 const AGE_COLUMNS = ["Adult", "Youth", "Child", "Infant"] as const;
-const TOTAL_ROW_BG = "#e8d5b0";
+const GRID_BORDER = "#e0cfaa";
+const TOTAL_ROW_BG = "#efe2c4";
+const PRICE_GRID = "grid-cols-[3.4fr_repeat(4,1fr)]";
 
 function buildPricingMatrix(rows: TQuotationPricingRow[]) {
   const categories = AGE_COLUMNS.map((label) => {
@@ -55,7 +57,8 @@ function PricingCell({
   }
   return (
     <span className="font-bold text-black">
-      {formatQuotationMoney(row.grossPerPerson, currency)} PP
+      {formatQuotationMoney(row.grossPerPerson, currency)}
+      <span className="text-[9px] font-bold">pp</span>
     </span>
   );
 }
@@ -73,18 +76,20 @@ function PriceRow({
 }) {
   return (
     <div
-      className="grid grid-cols-5 border-t text-center text-[11px]"
+      className={`grid ${PRICE_GRID} border-t text-center text-[12px]`}
       style={{
-        borderColor: "#d4c4a1",
+        borderColor: GRID_BORDER,
         backgroundColor: UMRAH_PDF_TABLE_CELL,
       }}
     >
-      <div className="px-2 py-2 text-left font-bold text-black">{label}</div>
+      <div className="px-3 py-2.5 text-left font-bold whitespace-nowrap text-black">
+        {label}
+      </div>
       {categories.map((category) => (
         <div
           key={`${pick}-${category.label}`}
-          className="border-l px-2 py-2"
-          style={{ borderColor: "#d4c4a1" }}
+          className="border-l px-2 py-2.5"
+          style={{ borderColor: GRID_BORDER }}
         >
           <PricingCell row={category[pick]} currency={currency} />
         </div>
@@ -109,32 +114,32 @@ export function ClassicUmrahOptionPricing({
   return (
     <div className="mt-auto pb-5">
       <div
-        className="overflow-hidden rounded-md border"
+        className="overflow-hidden rounded border"
         style={{
-          borderColor: "#d4c4a1",
+          borderColor: GRID_BORDER,
           backgroundColor: UMRAH_PDF_TABLE_CELL,
         }}
       >
         <div
-          className="px-3 py-2 text-center text-[13px] font-bold text-white"
+          className="px-3 py-2 text-center text-[15px] font-bold text-white"
           style={{ backgroundImage: UMRAH_PDF_PILL_GRADIENT }}
         >
           Pricing Information:
         </div>
 
         <div
-          className="grid grid-cols-5 border-t text-center text-[11px] font-bold text-black"
+          className={`grid ${PRICE_GRID} border-t text-center text-[12px] font-bold text-black`}
           style={{
-            borderColor: "#d4c4a1",
+            borderColor: GRID_BORDER,
             backgroundColor: UMRAH_PDF_TABLE_CELL,
           }}
         >
-          <div className="px-2 py-1.5" />
+          <div className="px-3 py-2" />
           {AGE_COLUMNS.map((label) => (
             <div
               key={label}
-              className="border-l px-2 py-1.5"
-              style={{ borderColor: "#d4c4a1" }}
+              className="border-l px-2 py-2"
+              style={{ borderColor: GRID_BORDER }}
             >
               {label}
             </div>
@@ -166,22 +171,26 @@ export function ClassicUmrahOptionPricing({
         )}
 
         <div
-          className="grid grid-cols-5 border-t text-[12px] font-bold text-black"
-          style={{ borderColor: "#d4c4a1", backgroundColor: TOTAL_ROW_BG }}
+          className={`grid ${PRICE_GRID} border-t text-[12px] font-bold text-black`}
+          style={{ borderColor: GRID_BORDER, backgroundColor: TOTAL_ROW_BG }}
         >
-          <div className="col-span-4 px-2 py-2 text-left">Total Quote Value</div>
+          <div className="px-3 py-2.5 text-right">Total Quote Value</div>
           <div
-            className="border-l px-2 py-2 text-center"
-            style={{ borderColor: "#d4c4a1" }}
+            className="border-l px-2 py-2.5 text-center"
+            style={{ borderColor: GRID_BORDER }}
           >
-            {formatQuotationMoney(totalQuoteValue, currency)} PP
+            {formatQuotationMoney(totalQuoteValue, currency)}
+            <span className="text-[9px]">pp</span>
           </div>
+          <div className="border-l" style={{ borderColor: GRID_BORDER }} />
+          <div className="border-l" style={{ borderColor: GRID_BORDER }} />
+          <div className="border-l" style={{ borderColor: GRID_BORDER }} />
         </div>
 
         {showTransferInstruction ? (
           <div
-            className="space-y-1 border-t px-3 py-3 text-center text-[10px] italic leading-snug"
-            style={{ borderColor: "#d4c4a1", color: "#c00000" }}
+            className="space-y-1 border-t px-4 py-2.5 text-center text-[10.5px] italic leading-snug"
+            style={{ borderColor: GRID_BORDER, color: "#c00000" }}
           >
             <p className="font-bold not-italic">
               {UMRAH_TRANSFER_INSTRUCTION.title}

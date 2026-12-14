@@ -18,6 +18,9 @@ export const UMRAH_QUOTATION_ASSETS = {
   logo: "/Alsama-logo.png",
   pageFrame: "/quotations/umrah/page-frame.png",
   transferFrame: "/quotations/umrah/transfer-frame.png",
+  freeSaudiSim: "/quotations/umrah/free-saudi-sim.png",
+  /** Opaque interior of the stamp frame, used to clip the cream fill. */
+  transferFrameMask: "/quotations/umrah/transfer-frame-mask.png",
   cornerTopRight: "/quotations/umrah/corner-top-right.png",
   cornerBottomRight: "/quotations/umrah/corner-bottom-right.png",
 } as const;

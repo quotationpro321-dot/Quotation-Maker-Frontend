@@ -11,7 +11,8 @@ import {
 
 import { ClassicUmrahPageFrame } from "./classic-umrah-primitives";
 
-export const CLASSIC_UMRAH_PAGE_MARGIN_PX = 48;
+/** Small inset so content stays just clear of the decorative page frame. */
+export const CLASSIC_UMRAH_PAGE_MARGIN_PX = 56;
 const PAGE_MARGIN_PX = CLASSIC_UMRAH_PAGE_MARGIN_PX;
 
 type TClassicUmrahPageShellProps = {
@@ -56,7 +57,11 @@ export function ClassicUmrahPageShell({
 
       <div
         className="relative z-10 flex min-h-0 flex-1 flex-col"
-        style={{ paddingLeft: PAGE_MARGIN_PX, paddingRight: PAGE_MARGIN_PX }}
+        style={{
+          paddingLeft: PAGE_MARGIN_PX,
+          paddingRight: PAGE_MARGIN_PX,
+          paddingBottom: 28,
+        }}
       >
         {children}
       </div>

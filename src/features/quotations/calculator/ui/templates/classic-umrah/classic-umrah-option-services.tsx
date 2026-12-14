@@ -1,4 +1,4 @@
-import { Car, MapPinned, Stamp } from "lucide-react";
+import { CarFront, Route } from "lucide-react";
 
 import { normalizeCustomIncludedServices } from "@/features/quotations/calculator/lib/quotation-custom-included-services";
 import {
@@ -25,6 +25,26 @@ function GoldCheck({ checked }: { checked: boolean }) {
       }}
     >
       {checked ? "✓" : ""}
+    </span>
+  );
+}
+
+function VisaStampIcon() {
+  return (
+    <span
+      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white"
+      style={{
+        border: `2px solid ${UMRAH_PDF_PILL_BORDER}`,
+        boxShadow: `inset 0 0 0 2px #fff, inset 0 0 0 3.5px ${UMRAH_PDF_PILL_BORDER}`,
+      }}
+      aria-hidden
+    >
+      <span
+        className="text-[9px] leading-none font-bold tracking-wide"
+        style={{ color: UMRAH_PDF_PILL_BORDER }}
+      >
+        VISA
+      </span>
     </span>
   );
 }
@@ -59,7 +79,18 @@ export function ClassicUmrahOptionServices({
   return (
     <>
       {showTransfers ? (
-        <div className="relative mb-3 overflow-hidden">
+        <div
+          className="relative mb-3"
+          style={{
+            backgroundColor: UMRAH_PDF_TABLE_CELL,
+            maskImage: `url(${UMRAH_QUOTATION_ASSETS.transferFrameMask})`,
+            WebkitMaskImage: `url(${UMRAH_QUOTATION_ASSETS.transferFrameMask})`,
+            maskSize: "100% 100%",
+            WebkitMaskSize: "100% 100%",
+            maskRepeat: "no-repeat",
+            WebkitMaskRepeat: "no-repeat",
+          }}
+        >
           <img
             src={UMRAH_QUOTATION_ASSETS.transferFrame}
             alt=""
@@ -67,24 +98,22 @@ export function ClassicUmrahOptionServices({
             draggable={false}
             className="pointer-events-none absolute inset-0 z-10 size-full select-none object-fill"
           />
-          <div
-            className="relative z-0 grid grid-cols-[1.35fr_1fr] gap-0 px-5 py-5"
-            style={{ backgroundColor: UMRAH_PDF_TABLE_CELL }}
-          >
+          <div className="relative z-0 grid grid-cols-[1.35fr_1fr] gap-0 px-6 py-6">
             <div
               className="space-y-1.5 border-r border-dashed pr-4"
               style={{ borderColor: UMRAH_PDF_PILL_BORDER }}
             >
-              <div className="flex items-start gap-2 pb-1">
-                <Car
-                  className="mt-0.5 size-5 shrink-0"
+              <div className="flex items-center gap-2.5 pb-1">
+                <CarFront
+                  className="size-10 shrink-0"
+                  strokeWidth={2.25}
                   style={{ color: UMRAH_PDF_PILL_BORDER }}
                 />
-                <div>
-                  <p className="text-[14px] font-bold tracking-wide text-black uppercase">
+                <div className="leading-tight">
+                  <p className="text-lg font-bold tracking-wide text-black uppercase">
                     Transfer
                   </p>
-                  <p className="text-[12px] font-bold text-black">
+                  <p className="text-[15px] font-bold text-black">
                     {transferTitle}
                   </p>
                 </div>
@@ -106,12 +135,13 @@ export function ClassicUmrahOptionServices({
             </div>
 
             <div className="space-y-1.5 pl-4">
-              <div className="flex items-center gap-2 pb-1">
-                <MapPinned
-                  className="size-5 shrink-0"
+              <div className="flex items-center gap-2.5 pb-1">
+                <Route
+                  className="size-7 shrink-0"
+                  strokeWidth={2.25}
                   style={{ color: UMRAH_PDF_PILL_BORDER }}
                 />
-                <p className="text-[14px] font-bold text-black">Route</p>
+                <p className="text-lg font-bold text-black">Route</p>
               </div>
               {routes.length > 0 ? (
                 routes.map((route) => (
@@ -131,20 +161,15 @@ export function ClassicUmrahOptionServices({
 
       {showVisa ? (
         <div
-          className="mb-3 space-y-1.5 rounded-lg border px-4 py-3"
+          className="mb-2 space-y-1 rounded border px-3 py-2"
           style={{
             borderColor: UMRAH_PDF_PILL_BORDER,
             backgroundColor: UMRAH_PDF_TABLE_CELL,
           }}
         >
-          <div className="flex items-center gap-2">
-            <Stamp
-              className="size-5"
-              style={{ color: UMRAH_PDF_PILL_BORDER }}
-            />
-            <p className="text-[15px] font-bold tracking-wide text-black">
-              VISA
-            </p>
+          <div className="flex items-center gap-2.5">
+            <VisaStampIcon />
+            <p className="text-lg font-bold tracking-wide text-black">VISA</p>
           </div>
           {visaLines.length > 0 ? (
             visaLines.map((line) => (
@@ -157,7 +182,7 @@ export function ClassicUmrahOptionServices({
           ) : (
             <ChecklistRow checked={false} label="Visa not included" />
           )}
-          <p className="pt-1 text-[10px] leading-snug text-[#333333]">
+          <p className="text-[10px] leading-snug text-black">
             {UMRAH_VISA_NOTE}
           </p>
         </div>

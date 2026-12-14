@@ -1,3 +1,4 @@
+import { UMRAH_QUOTATION_ASSETS } from "@/features/quotations/calculator/lib/quotation-classic-umrah.constants";
 import type { TFilledHotelStay } from "@/features/quotations/calculator/lib/quotation-hotel-slots";
 import {
   isHotelSectionExported,
@@ -51,6 +52,17 @@ export function ClassicUmrahOptionTransfersPage({
       ) : null}
 
       <ClassicUmrahOptionServices option={option} />
+
+      <div className="flex justify-center py-2">
+        <img
+          src={UMRAH_QUOTATION_ASSETS.freeSaudiSim}
+          alt="Free Saudi Arabia 4G/5G SIM"
+          width={88}
+          height={56}
+          draggable={false}
+          className="h-14 w-auto select-none"
+        />
+      </div>
 
       <ClassicUmrahOptionPricing
         option={option}

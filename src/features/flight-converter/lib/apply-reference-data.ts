@@ -6,6 +6,7 @@ import type {
 import type {
   IAirlineReference,
   IAirportReference,
+  IMissingReferences,
 } from "@/features/flight-converter/types/flight-reference.types";
 
 const REFERENCE_WARNING_CODES: ReadonlySet<string> = new Set([
@@ -13,17 +14,54 @@ const REFERENCE_WARNING_CODES: ReadonlySet<string> = new Set([
   "UNKNOWN_AIRPORT",
 ]);
 
+export const EMPTY_MISSING_REFERENCES: IMissingReferences = {
+  airlineCodes: [],
+  airportCodes: [],
+};
+
+export function normalizeMissingReferences(
+  value: IMissingReferences | null | undefined,
+): IMissingReferences {
+  return {
+    airlineCodes: value?.airlineCodes ?? [],
+    airportCodes: value?.airportCodes ?? [],
+  };
+}
+
+/** Ensures parse payloads are safe to render even if the API omits fields. */
+export function normalizeParseItineraryResponse(
+  data: ParseItineraryResponse,
+): ParseItineraryResponse {
+  return {
+    ...data,
+    format: data.format ?? "unknown",
+    segments: data.segments ?? [],
+    warnings: data.warnings ?? [],
+    errors: data.errors ?? [],
+    missingReferences: normalizeMissingReferences(data.missingReferences),
+    meta: {
+      segmentCount: data.meta?.segmentCount ?? data.segments?.length ?? 0,
+      parsedLineCount: data.meta?.parsedLineCount ?? 0,
+      skippedLineCount: data.meta?.skippedLineCount ?? 0,
+    },
+  };
+}
+
 /** Missing-reference warnings are shown by the dedicated "add to database" panel instead. */
 export function excludeReferenceWarnings(
-  warnings: ParseWarning[],
+  warnings: ParseWarning[] | null | undefined,
 ): ParseWarning[] {
-  return warnings.filter((warning) => !REFERENCE_WARNING_CODES.has(warning.code));
+  return (warnings ?? []).filter(
+    (warning) => !REFERENCE_WARNING_CODES.has(warning.code),
+  );
 }
 
 export function countMissingReferences(
-  result: Pick<ParseItineraryResponse, "missingReferences">,
+  result: Pick<ParseItineraryResponse, "missingReferences"> | null | undefined,
 ): number {
-  const { airlineCodes, airportCodes } = result.missingReferences;
+  const { airlineCodes, airportCodes } = normalizeMissingReferences(
+    result?.missingReferences,
+  );
   return airlineCodes.length + airportCodes.length;
 }
 
@@ -57,13 +95,12 @@ export function withoutMissingAirline(
   result: ParseItineraryResponse,
   iata: string,
 ): ParseItineraryResponse {
+  const missingReferences = normalizeMissingReferences(result.missingReferences);
   return {
     ...result,
     missingReferences: {
-      ...result.missingReferences,
-      airlineCodes: result.missingReferences.airlineCodes.filter(
-        (code) => code !== iata,
-      ),
+      ...missingReferences,
+      airlineCodes: missingReferences.airlineCodes.filter((code) => code !== iata),
     },
   };
 }
@@ -72,13 +109,12 @@ export function withoutMissingAirport(
   result: ParseItineraryResponse,
   iata: string,
 ): ParseItineraryResponse {
+  const missingReferences = normalizeMissingReferences(result.missingReferences);
   return {
     ...result,
     missingReferences: {
-      ...result.missingReferences,
-      airportCodes: result.missingReferences.airportCodes.filter(
-        (code) => code !== iata,
-      ),
+      ...missingReferences,
+      airportCodes: missingReferences.airportCodes.filter((code) => code !== iata),
     },
   };
 }

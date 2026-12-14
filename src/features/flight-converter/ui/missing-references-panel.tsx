@@ -4,6 +4,7 @@ import { DatabaseZap, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { normalizeMissingReferences } from "@/features/flight-converter/lib/apply-reference-data";
 import type {
   IAirlineReference,
   IAirportReference,
@@ -13,7 +14,7 @@ import { AddAirlineDialog } from "@/features/flight-converter/ui/add-airline-dia
 import { AddAirportDialog } from "@/features/flight-converter/ui/add-airport-dialog";
 
 type TMissingReferencesPanelProps = {
-  missingReferences: IMissingReferences;
+  missingReferences: IMissingReferences | null | undefined;
   onAirlineCreated: (airline: IAirlineReference) => void;
   onAirportCreated: (airport: IAirportReference) => void;
 };
@@ -64,7 +65,8 @@ export function MissingReferencesPanel({
 }: TMissingReferencesPanelProps) {
   const [airlineCode, setAirlineCode] = useState<string | null>(null);
   const [airportCode, setAirportCode] = useState<string | null>(null);
-  const { airlineCodes, airportCodes } = missingReferences;
+  const { airlineCodes, airportCodes } =
+    normalizeMissingReferences(missingReferences);
 
   if (airlineCodes.length === 0 && airportCodes.length === 0) return null;
 

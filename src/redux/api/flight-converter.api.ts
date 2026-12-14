@@ -1,4 +1,5 @@
 import { baseApi } from "@/redux/baseApi";
+import { normalizeParseItineraryResponse } from "@/features/flight-converter/lib/apply-reference-data";
 import type {
   ParseItineraryRequest,
   ParseItineraryResponse,
@@ -37,6 +38,10 @@ export const flightConverterApi = baseApi.injectEndpoints({
         url: `${FLIGHT_CONVERTER_URL}/parse`,
         method: "POST",
         data: body,
+      }),
+      transformResponse: (response: IResponse<ParseItineraryResponse>) => ({
+        ...response,
+        data: normalizeParseItineraryResponse(response.data),
       }),
       invalidatesTags: ["Dashboard"],
     }),

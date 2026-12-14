@@ -71,9 +71,9 @@ export function ClassicUmrahContactFooter({
     consultantDesignation.trim() || UMRAH_CONSULTANT.title;
   return (
     <div className="mt-auto">
-      <div className="flex items-center justify-between gap-6 px-2 pb-6">
-        <div className="bg-gradient-to-r from-slate-200 via-slate-100 to-white py-4 pl-4 pr-10">
-          <p className="font-serif text-[24px] tracking-wide text-slate-900">
+      <div className="flex items-center justify-between gap-6 px-2 pt-8 pb-5">
+        <div className="py-2 pl-1 pr-6">
+          <p className="font-serif text-[22px] tracking-wide text-slate-900">
             {consultantName}
           </p>
           <p className="text-[12px] font-semibold tracking-wide text-slate-700">

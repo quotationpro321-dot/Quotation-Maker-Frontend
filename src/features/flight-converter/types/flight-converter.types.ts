@@ -49,8 +49,9 @@ export interface ParseItineraryResponse {
   segments: NormalizedSegment[];
   warnings: ParseWarning[];
   errors: ParseError[];
-  missingReferences: IMissingReferences;
-  meta: {
+  /** Optional for older/partial API payloads — normalize before use. */
+  missingReferences?: IMissingReferences;
+  meta?: {
     segmentCount: number;
     parsedLineCount: number;
     skippedLineCount: number;

@@ -11,12 +11,9 @@ import { SettingsLoadingState } from "@/features/settings/ui/settings-loading-st
 import { SettingsPageHeader } from "@/features/settings/ui/settings-page-header";
 import { SettingsPasswordPanel } from "@/features/settings/ui/settings-password-panel";
 import { SettingsProfilePanel } from "@/features/settings/ui/settings-profile-panel";
-import { useUser } from "@/hooks/useUser";
 
 export function DashboardSettingsView() {
   const s = useDashboardSettings();
-  const { role } = useUser();
-  const isAdmin = role === "admin";
 
   if (s.isLoading || !s.ready) {
     return <SettingsLoadingState />;
@@ -52,16 +49,12 @@ export function DashboardSettingsView() {
             icon: <Lock className="size-4" aria-hidden />,
             content: <SettingsPasswordPanel />,
           },
-          ...(isAdmin
-            ? [
-                {
-                  value: "calculator",
-                  label: "Quotation calculator",
-                  icon: <Calculator className="size-4" aria-hidden />,
-                  content: <SettingsCalculatorCatalogPanel />,
-                },
-              ]
-            : []),
+          {
+            value: "calculator",
+            label: "Quotation calculator",
+            icon: <Calculator className="size-4" aria-hidden />,
+            content: <SettingsCalculatorCatalogPanel />,
+          },
         ]}
       />
     </div>

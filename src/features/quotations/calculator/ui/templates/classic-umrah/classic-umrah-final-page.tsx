@@ -1,7 +1,4 @@
-import {
-  calculateTotalQuoteValue,
-  formatQuotationMoney,
-} from "@/features/quotations/calculator/lib/calculate-quotation";
+import { formatQuotationMoney } from "@/features/quotations/calculator/lib/calculate-quotation";
 import {
   UMRAH_BANK_DETAILS,
   UMRAH_CANCELLATION_NOTES,
@@ -19,6 +16,8 @@ import { ClassicUmrahPageShell } from "./classic-umrah-page-shell";
 import { ClassicUmrahSectionPill } from "./classic-umrah-primitives";
 
 const DEPOSIT_ROWS = ["First Deposit", "Second Deposit", "Final Deposit"] as const;
+const PAYMENT_BORDER = "#d69400";
+const PAYMENT_BG = "#f7f1e3";
 
 export function ClassicUmrahFinalPage({
   option,
@@ -33,7 +32,6 @@ export function ClassicUmrahFinalPage({
   consultantWhatsapp: string;
   consultantDesignation: string;
 }) {
-  const totalQuoteValue = calculateTotalQuoteValue(option);
   const zero = formatQuotationMoney(0, currency);
   const showCustomerNote = hasExportableCustomerNote(option);
 
@@ -69,55 +67,38 @@ export function ClassicUmrahFinalPage({
       </ClassicUmrahSectionPill>
 
       <div
-        className="overflow-hidden rounded-md border"
-        style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+        className="overflow-hidden rounded-none border"
+        style={{ borderColor: PAYMENT_BORDER, backgroundColor: PAYMENT_BG }}
       >
         {DEPOSIT_ROWS.map((label) => (
           <div
             key={label}
-            className="grid grid-cols-4 border-b text-[12px] last:border-b-0"
-            style={{
-              borderColor: UMRAH_PDF_GOLD_BORDER,
-              backgroundColor: UMRAH_PDF_CREAM,
-              color: UMRAH_PDF_TEAL,
-            }}
+            className="grid grid-cols-[1.15fr_1fr_1.25fr_0.9fr] border-b text-center text-[13px] font-bold text-black"
+            style={{ borderColor: PAYMENT_BORDER }}
           >
-            <div className="border-r px-3 py-2 font-semibold" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
+            <div
+              className="border-r px-2 py-2.5"
+              style={{ borderColor: PAYMENT_BORDER }}
+            >
               {label}
             </div>
-            <div className="border-r px-3 py-2 text-center" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
+            <div
+              className="border-r px-2 py-2.5"
+              style={{ borderColor: PAYMENT_BORDER }}
+            >
               —
             </div>
-            <div className="border-r px-3 py-2" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
+            <div
+              className="border-r px-2 py-2.5"
+              style={{ borderColor: PAYMENT_BORDER }}
+            >
               {zero} PP x 0
             </div>
-            <div className="px-3 py-2 text-right font-semibold">{zero}</div>
+            <div className="px-2 py-2.5">{zero}</div>
           </div>
         ))}
-        <div
-          className="grid grid-cols-4 border-t text-[12px] font-bold"
-          style={{
-            borderColor: UMRAH_PDF_GOLD_BORDER,
-            backgroundColor: UMRAH_PDF_CREAM,
-            color: UMRAH_PDF_TEAL,
-          }}
-        >
-          <div className="col-span-3 border-r px-3 py-2 text-right" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
-            Total Quote Value
-          </div>
-          <div className="px-3 py-2 text-right">
-            {formatQuotationMoney(totalQuoteValue, currency)}
-          </div>
-        </div>
-        <div
-          className="space-y-0.5 border-t px-3 py-3 text-center text-[12px]"
-          style={{
-            borderColor: UMRAH_PDF_GOLD_BORDER,
-            backgroundColor: UMRAH_PDF_CREAM,
-            color: UMRAH_PDF_TEAL,
-          }}
-        >
-          <p className="font-bold">{UMRAH_BANK_DETAILS.title}</p>
+        <div className="space-y-0.5 px-3 py-4 text-center text-[13px] leading-snug font-bold text-black">
+          <p>{UMRAH_BANK_DETAILS.title}</p>
           <p>{UMRAH_BANK_DETAILS.companyName}</p>
           <p>{UMRAH_BANK_DETAILS.accountNumber}</p>
           <p>{UMRAH_BANK_DETAILS.sortCode}</p>
@@ -130,32 +111,27 @@ export function ClassicUmrahFinalPage({
       </ClassicUmrahSectionPill>
 
       <div
-        className="overflow-hidden rounded-md border"
-        style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+        className="overflow-hidden rounded-none border"
+        style={{ borderColor: PAYMENT_BORDER, backgroundColor: PAYMENT_BG }}
       >
         {UMRAH_CANCELLATION_ROWS.map((row) => (
           <div
             key={row.label}
-            className="grid grid-cols-2 border-b text-[12px] last:border-b-0"
-            style={{
-              borderColor: UMRAH_PDF_GOLD_BORDER,
-              backgroundColor: UMRAH_PDF_CREAM,
-              color: UMRAH_PDF_TEAL,
-            }}
+            className="grid grid-cols-2 border-b text-center text-[13px] font-bold text-black"
+            style={{ borderColor: PAYMENT_BORDER }}
           >
-            <div className="border-r px-3 py-2 text-center font-bold" style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}>
+            <div
+              className="border-r px-3 py-2.5"
+              style={{ borderColor: PAYMENT_BORDER }}
+            >
               {row.label}
             </div>
-            <div className="px-3 py-2 text-center">{row.value}</div>
+            <div className="px-3 py-2.5">{row.value}</div>
           </div>
         ))}
         <div
-          className="space-y-2 border-t px-4 py-3 text-center text-[10.5px] italic leading-snug"
-          style={{
-            borderColor: UMRAH_PDF_GOLD_BORDER,
-            backgroundColor: UMRAH_PDF_CREAM,
-            color: UMRAH_PDF_RED,
-          }}
+          className="space-y-2.5 px-5 py-3 text-center text-[11px] italic leading-snug"
+          style={{ color: UMRAH_PDF_RED }}
         >
           {UMRAH_CANCELLATION_NOTES.map((note) => (
             <p key={note.slice(0, 32)}>{note}</p>

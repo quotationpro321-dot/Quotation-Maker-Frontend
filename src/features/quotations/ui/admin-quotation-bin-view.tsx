@@ -35,7 +35,7 @@ export function AdminQuotationBinView() {
 
       <div
         role="alert"
-        className="flex gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100"
+        className="flex gap-3 rounded border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100"
       >
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         <p>

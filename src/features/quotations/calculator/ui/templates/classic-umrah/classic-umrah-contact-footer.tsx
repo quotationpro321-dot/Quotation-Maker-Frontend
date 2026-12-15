@@ -38,8 +38,8 @@ function TrustpilotBadge() {
   return (
     <div className="flex flex-col items-start gap-1">
       <p className="text-[11px] font-bold text-slate-900">Rated Excellent</p>
-      <div className="flex gap-px">
-        {Array.from({ length: 5 }, (_, index) => (
+      <div className="flex gap-px" aria-label="Rated 4.5 out of 5 on Trustpilot">
+        {Array.from({ length: 4 }, (_, index) => (
           <span
             key={index}
             className="flex size-4 items-center justify-center bg-[#00b67a]"
@@ -47,6 +47,10 @@ function TrustpilotBadge() {
             <FaStar className="size-2.5 text-white" />
           </span>
         ))}
+        <span className="relative flex size-4 items-center justify-center bg-[#dcdce6]">
+          <span className="absolute inset-y-0 left-0 w-1/2 bg-[#00b67a]" />
+          <FaStar className="relative size-2.5 text-white" />
+        </span>
       </div>
       <p className="flex items-center gap-1 text-[11px] font-bold text-slate-900">
         <FaStar className="size-3 text-[#00b67a]" /> Trustpilot

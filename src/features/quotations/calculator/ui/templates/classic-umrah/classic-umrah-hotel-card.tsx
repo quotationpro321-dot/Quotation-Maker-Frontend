@@ -86,7 +86,7 @@ export function ClassicUmrahHotelCard({
   const nights = computeStayNights(hotel.checkIn, hotel.checkOut);
 
   return (
-    <div className="pt-12">
+    <div className="pt-10">
       <div className="relative">
         <div
           className="absolute bottom-full left-0 z-10 -mb-px inline-flex rounded-t rounded-b-none border border-b-0 px-4 py-1.5 text-md font-bold text-white"

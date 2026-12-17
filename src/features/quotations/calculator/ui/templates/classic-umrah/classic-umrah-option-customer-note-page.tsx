@@ -1,13 +1,11 @@
 import {
-  UMRAH_PDF_CREAM,
-  UMRAH_PDF_GOLD_BORDER,
-  UMRAH_PDF_TEAL,
+  UMRAH_PDF_PANEL_BG,
+  UMRAH_PDF_PANEL_BORDER,
 } from "@/features/quotations/calculator/lib/quotation-classic-umrah-copy";
 import { hasExportableCustomerNote } from "@/features/quotations/calculator/lib/quotation-customer-note";
 import type { TQuotationOption } from "@/types/quotation.type";
 
 import { ClassicUmrahPageShell } from "./classic-umrah-page-shell";
-import { ClassicUmrahSectionPill } from "./classic-umrah-primitives";
 
 type TClassicUmrahCustomerNotePageProps = {
   option: TQuotationOption;
@@ -22,21 +20,12 @@ export function ClassicUmrahOptionCustomerNotePage({
   return (
     <ClassicUmrahPageShell title="Customer Notes">
       <div
-        className="mt-2 overflow-hidden rounded-md border"
-        style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+        className="mt-2 overflow-hidden rounded-none border"
+        style={{ borderColor: UMRAH_PDF_PANEL_BORDER, backgroundColor: UMRAH_PDF_PANEL_BG }}
       >
-        <div
-          className="px-3 py-1.5 text-center text-[13px] font-bold text-white"
-          style={{ backgroundColor: UMRAH_PDF_TEAL }}
-        >
-          Important information
-        </div>
-        <div
-          className="px-4 py-4 text-[12.5px] leading-relaxed text-slate-900"
-          style={{ backgroundColor: UMRAH_PDF_CREAM }}
-        >
-          <p className="whitespace-pre-line">{option.customerNote.trim()}</p>
-        </div>
+        <p className="px-5 py-4 text-center text-[13px] leading-snug font-bold whitespace-pre-line text-black">
+          {option.customerNote.trim()}
+        </p>
       </div>
     </ClassicUmrahPageShell>
   );

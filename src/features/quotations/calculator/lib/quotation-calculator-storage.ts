@@ -163,23 +163,138 @@ export function loadMockQuotationDetail(id: string): TQuotationDraft | null {
   };
 }
 
+export type TQuotationDraftRecord = {
+  draft: TQuotationDraft;
+  /** True when the user changed the form after the last database save. */
+  dirty: boolean;
+  updatedAt: number;
+};
+
+type TSaveDraftOptions = {
+  dirty?: boolean;
+};
+
+function isQuotationDraft(value: unknown): value is TQuotationDraft {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "customerName" in value ||
+    "calculatorStates" in value ||
+    "calculatorType" in value
+  );
+}
+
+function isDraftRecord(value: unknown): value is TQuotationDraftRecord {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Partial<TQuotationDraftRecord>;
+  return typeof record.dirty === "boolean" && isQuotationDraft(record.draft);
+}
+
 export function saveDraftToStorage(
   key: string,
   draft: TQuotationDraft,
+  options?: TSaveDraftOptions,
 ): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(key, JSON.stringify(draft));
+
+  const record: TQuotationDraftRecord = {
+    draft,
+    dirty: options?.dirty ?? true,
+    updatedAt: Date.now(),
+  };
+
+  try {
+    window.localStorage.setItem(key, JSON.stringify(record));
+  } catch {
+    // Keep the in-memory draft when storage is full or unavailable.
+  }
 }
 
-export function loadDraftFromStorage(key: string): TQuotationDraft | null {
+export function loadDraftRecord(key: string): TQuotationDraftRecord | null {
   if (typeof window === "undefined") return null;
   const raw = window.localStorage.getItem(key);
   if (!raw) return null;
+
   try {
-    return JSON.parse(raw) as TQuotationDraft;
+    const parsed: unknown = JSON.parse(raw);
+    if (isDraftRecord(parsed)) return parsed;
+    if (isQuotationDraft(parsed)) {
+      return { draft: parsed, dirty: true, updatedAt: 0 };
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+export function loadDraftFromStorage(key: string): TQuotationDraft | null {
+  return loadDraftRecord(key)?.draft ?? null;
+}
+
+export function getResumeStorageKey(role: "admin" | "employee"): string {
+  return `quotation-calculator-resume-${role}`;
+}
+
+export function saveCalculatorResume(
+  role: "admin" | "employee",
+  editId: string | null,
+): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(
+      getResumeStorageKey(role),
+      JSON.stringify({ editId }),
+    );
+  } catch {
+    // Resume is a convenience; the draft record is the source of the form.
+  }
+}
+
+export function loadCalculatorResume(
+  role: "admin" | "employee",
+): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(getResumeStorageKey(role));
+  if (!raw) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !("editId" in parsed)) {
+      return null;
+    }
+    const editId = (parsed as { editId?: unknown }).editId;
+    return typeof editId === "string" && editId.trim() ? editId : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Prefer unsaved local edits over the last database copy. */
+export function mergeUnsavedDraft(
+  serverDraft: TQuotationDraft,
+  record: TQuotationDraftRecord | null,
+  editId: string,
+): { draft: TQuotationDraft; dirty: boolean } {
+  const localDraft = record?.draft;
+  const canUseLocal = Boolean(
+    record?.dirty && localDraft && (!localDraft.id || localDraft.id === editId),
+  );
+
+  if (!canUseLocal || !localDraft) {
+    return { draft: serverDraft, dirty: false };
+  }
+
+  return {
+    draft: {
+      ...serverDraft,
+      ...localDraft,
+      id: serverDraft.id ?? editId,
+      referenceNumber: serverDraft.referenceNumber,
+      refId: serverDraft.refId,
+      readableId: serverDraft.readableId,
+    },
+    dirty: true,
+  };
 }
 
 export function clearDraftFromStorage(key: string): void {

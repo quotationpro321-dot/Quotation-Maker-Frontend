@@ -3,10 +3,9 @@ import {
   UMRAH_BANK_DETAILS,
   UMRAH_CANCELLATION_NOTES,
   UMRAH_CANCELLATION_ROWS,
-  UMRAH_PDF_CREAM,
-  UMRAH_PDF_GOLD_BORDER,
+  UMRAH_PDF_PANEL_BG,
+  UMRAH_PDF_PANEL_BORDER,
   UMRAH_PDF_RED,
-  UMRAH_PDF_TEAL,
 } from "@/features/quotations/calculator/lib/quotation-classic-umrah-copy";
 import { hasExportableCustomerNote } from "@/features/quotations/calculator/lib/quotation-customer-note";
 import type { TQuotationOption } from "@/types/quotation.type";
@@ -16,8 +15,8 @@ import { ClassicUmrahPageShell } from "./classic-umrah-page-shell";
 import { ClassicUmrahSectionPill } from "./classic-umrah-primitives";
 
 const DEPOSIT_ROWS = ["First Deposit", "Second Deposit", "Final Deposit"] as const;
-const PAYMENT_BORDER = "#d69400";
-const PAYMENT_BG = "#f7f1e3";
+const PAYMENT_BORDER = UMRAH_PDF_PANEL_BORDER;
+const PAYMENT_BG = UMRAH_PDF_PANEL_BG;
 
 export function ClassicUmrahFinalPage({
   option,
@@ -39,25 +38,16 @@ export function ClassicUmrahFinalPage({
     <ClassicUmrahPageShell>
       {showCustomerNote ? (
         <>
-          <ClassicUmrahSectionPill className="pt-1 pb-2">
+          <ClassicUmrahSectionPill className="pt-1 pb-3">
             Customer Notes
           </ClassicUmrahSectionPill>
           <div
-            className="mb-4 overflow-hidden rounded-md border"
-            style={{ borderColor: UMRAH_PDF_GOLD_BORDER }}
+            className="mb-4 overflow-hidden rounded-none border"
+            style={{ borderColor: PAYMENT_BORDER, backgroundColor: PAYMENT_BG }}
           >
-            <div
-              className="px-3 py-1.5 text-center text-[13px] font-bold text-white"
-              style={{ backgroundColor: UMRAH_PDF_TEAL }}
-            >
-              Important information
-            </div>
-            <div
-              className="px-4 py-3 text-[12.5px] leading-relaxed text-slate-900"
-              style={{ backgroundColor: UMRAH_PDF_CREAM }}
-            >
-              <p className="whitespace-pre-line">{option.customerNote.trim()}</p>
-            </div>
+            <p className="px-5 py-4 text-center text-[13px] leading-snug font-bold whitespace-pre-line text-black">
+              {option.customerNote.trim()}
+            </p>
           </div>
         </>
       ) : null}

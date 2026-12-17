@@ -29,26 +29,6 @@ function GoldCheck({ checked }: { checked: boolean }) {
   );
 }
 
-function VisaStampIcon() {
-  return (
-    <span
-      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white"
-      style={{
-        border: `2px solid ${UMRAH_PDF_PILL_BORDER}`,
-        boxShadow: `inset 0 0 0 2px #fff, inset 0 0 0 3.5px ${UMRAH_PDF_PILL_BORDER}`,
-      }}
-      aria-hidden
-    >
-      <span
-        className="text-[9px] leading-none font-bold tracking-wide"
-        style={{ color: UMRAH_PDF_PILL_BORDER }}
-      >
-        VISA
-      </span>
-    </span>
-  );
-}
-
 function ChecklistRow({ checked, label }: { checked: boolean; label: string }) {
   return (
     <div className="flex items-start gap-2">
@@ -80,7 +60,7 @@ export function ClassicUmrahOptionServices({
     <>
       {showTransfers ? (
         <div
-          className="relative mb-3"
+          className="relative mb-2"
           style={{
             backgroundColor: UMRAH_PDF_TABLE_CELL,
             maskImage: `url(${UMRAH_QUOTATION_ASSETS.transferFrameMask})`,
@@ -98,7 +78,7 @@ export function ClassicUmrahOptionServices({
             draggable={false}
             className="pointer-events-none absolute inset-0 z-10 size-full select-none object-fill"
           />
-          <div className="relative z-0 grid grid-cols-[1.35fr_1fr] gap-0 px-6 py-6">
+          <div className="relative z-0 grid grid-cols-[1.35fr_1fr] gap-0 px-6 py-4">
             <div
               className="space-y-1.5 border-r border-dashed pr-4"
               style={{ borderColor: UMRAH_PDF_PILL_BORDER }}
@@ -161,16 +141,21 @@ export function ClassicUmrahOptionServices({
 
       {showVisa ? (
         <div
-          className="mb-2 space-y-1 rounded border px-3 py-2"
+          className="relative mb-2 min-h-[5.5rem] space-y-1 overflow-hidden rounded border py-2 pr-[4.75rem] pl-3"
           style={{
             borderColor: UMRAH_PDF_PILL_BORDER,
             backgroundColor: UMRAH_PDF_TABLE_CELL,
           }}
         >
-          <div className="flex items-center gap-2.5">
-            <VisaStampIcon />
-            <p className="text-lg font-bold tracking-wide text-black">VISA</p>
-          </div>
+          <img
+            src={UMRAH_QUOTATION_ASSETS.visaStamp}
+            alt=""
+            width={64}
+            height={64}
+            draggable={false}
+            className="pointer-events-none absolute top-1/2 right-2 size-16 -translate-y-1/2 select-none object-contain"
+          />
+          <p className="text-lg font-bold tracking-wide text-black">VISA</p>
           {visaLines.length > 0 ? (
             visaLines.map((line) => (
               <ChecklistRow

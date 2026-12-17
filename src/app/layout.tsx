@@ -17,7 +17,6 @@ const raleway = Raleway({
   variable: "--font-raleway",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {

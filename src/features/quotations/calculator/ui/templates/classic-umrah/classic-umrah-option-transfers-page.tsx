@@ -53,14 +53,14 @@ export function ClassicUmrahOptionTransfersPage({
 
       <ClassicUmrahOptionServices option={option} />
 
-      <div className="flex justify-center py-2">
+      <div className="flex justify-center py-1">
         <img
           src={UMRAH_QUOTATION_ASSETS.freeSaudiSim}
           alt="Free Saudi Arabia 4G/5G SIM"
-          width={88}
-          height={56}
+          width={72}
+          height={46}
           draggable={false}
-          className="h-14 w-auto select-none"
+          className="h-11 w-auto select-none"
         />
       </div>
 

@@ -76,19 +76,19 @@ function PriceRow({
 }) {
   return (
     <div
-      className={`grid ${PRICE_GRID} border-t text-center text-[12px]`}
+      className={`grid ${PRICE_GRID} border-t text-center text-[12px] leading-tight`}
       style={{
         borderColor: GRID_BORDER,
         backgroundColor: UMRAH_PDF_TABLE_CELL,
       }}
     >
-      <div className="px-3 py-2.5 text-left font-bold whitespace-nowrap text-black">
+      <div className="px-3 py-1.5 text-left font-bold whitespace-nowrap text-black">
         {label}
       </div>
       {categories.map((category) => (
         <div
           key={`${pick}-${category.label}`}
-          className="border-l px-2 py-2.5"
+          className="border-l px-2 py-1.5"
           style={{ borderColor: GRID_BORDER }}
         >
           <PricingCell row={category[pick]} currency={currency} />
@@ -112,7 +112,7 @@ export function ClassicUmrahOptionPricing({
   const { categories, hasDual } = buildPricingMatrix(pricingRows);
 
   return (
-    <div className="mt-auto pb-5">
+    <div className="mt-auto">
       <div
         className="overflow-hidden rounded border"
         style={{
@@ -174,9 +174,9 @@ export function ClassicUmrahOptionPricing({
           className={`grid ${PRICE_GRID} border-t text-[12px] font-bold text-black`}
           style={{ borderColor: GRID_BORDER, backgroundColor: TOTAL_ROW_BG }}
         >
-          <div className="px-3 py-2.5 text-right">Total Quote Value</div>
+          <div className="px-3 py-1.5 text-right">Total Quote Value</div>
           <div
-            className="border-l px-2 py-2.5 text-center"
+            className="border-l px-2 py-1.5 text-center"
             style={{ borderColor: GRID_BORDER }}
           >
             {formatQuotationMoney(totalQuoteValue, currency)}
@@ -189,7 +189,7 @@ export function ClassicUmrahOptionPricing({
 
         {showTransferInstruction ? (
           <div
-            className="space-y-1 border-t px-4 py-2.5 text-center text-[10.5px] italic leading-snug"
+            className="space-y-0.5 border-t px-4 py-1.5 text-center text-[10px] italic leading-tight"
             style={{ borderColor: GRID_BORDER, color: "#c00000" }}
           >
             <p className="font-bold not-italic">

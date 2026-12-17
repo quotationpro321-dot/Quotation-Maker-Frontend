@@ -7,6 +7,8 @@ export const UMRAH_PDF_TEAL = "#24595f";
 export const UMRAH_PDF_PILL_TEAL_FROM = "#1e656b";
 export const UMRAH_PDF_PILL_TEAL_TO = "#029ba3";
 export const UMRAH_PDF_PILL_BORDER = "#d69400";
+export const UMRAH_PDF_PANEL_BORDER = "#d69400";
+export const UMRAH_PDF_PANEL_BG = "#f7f1e3";
 /** Gold frame used by flights itinerary table borders. */
 export const UMRAH_PDF_TABLE_BORDER = "#d69400";
 /** Body cell fill for flights itinerary table. */

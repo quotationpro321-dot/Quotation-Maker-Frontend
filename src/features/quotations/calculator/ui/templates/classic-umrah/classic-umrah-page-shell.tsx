@@ -60,7 +60,7 @@ export function ClassicUmrahPageShell({
         style={{
           paddingLeft: PAGE_MARGIN_PX,
           paddingRight: PAGE_MARGIN_PX,
-          paddingBottom: 28,
+          paddingBottom: 44,
         }}
       >
         {children}

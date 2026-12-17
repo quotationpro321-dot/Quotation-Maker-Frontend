@@ -19,6 +19,7 @@ export const UMRAH_QUOTATION_ASSETS = {
   pageFrame: "/quotations/umrah/page-frame.png",
   transferFrame: "/quotations/umrah/transfer-frame.png",
   freeSaudiSim: "/quotations/umrah/free-saudi-sim.png",
+  visaStamp: "/quotations/umrah/visa-stamp.png",
   /** Opaque interior of the stamp frame, used to clip the cream fill. */
   transferFrameMask: "/quotations/umrah/transfer-frame-mask.png",
   cornerTopRight: "/quotations/umrah/corner-top-right.png",

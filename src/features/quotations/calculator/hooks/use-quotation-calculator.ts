@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -24,7 +24,10 @@ import {
 import {
   getStorageKey,
   clearDraftFromStorage,
-  loadDraftFromStorage,
+  loadCalculatorResume,
+  loadDraftRecord,
+  mergeUnsavedDraft,
+  saveCalculatorResume,
   saveDraftToStorage,
 } from "@/features/quotations/calculator/lib/quotation-calculator-storage";
 import { getDefaultIncludedServices } from "@/features/quotations/calculator/lib/quotation-transfer.constants";
@@ -251,7 +254,7 @@ export function useQuotationCalculator({
   const editId = searchParams.get("id");
   const isNewQuotation = searchParams.get("new") === "1";
 
-  const [draft, setDraft] = useState<TQuotationDraft>(() => createEmptyDraft());
+  const [draft, setDraftState] = useState<TQuotationDraft>(() => createEmptyDraft());
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isSharingLink, setIsSharingLink] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -261,6 +264,23 @@ export function useQuotationCalculator({
   const isExportingPdfRef = useRef(false);
   const isSavingQuotationRef = useRef(false);
   const skipDraftRestoreRef = useRef(false);
+  const hydratedKeyRef = useRef<string | null>(null);
+  const localWriteModeRef = useRef<"clean" | "dirty">("clean");
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
+  const setDraft = useCallback((action: SetStateAction<TQuotationDraft>) => {
+    localWriteModeRef.current = "dirty";
+    setDraftState(action);
+  }, []);
+
+  const replaceDraft = useCallback(
+    (next: TQuotationDraft, mode: "clean" | "dirty") => {
+      localWriteModeRef.current = mode;
+      setDraftState(next);
+    },
+    [],
+  );
   const { consultantName, consultantWhatsapp, consultantDesignation } = useQuotationConsultantName();
 
   const [parseItinerary, { isLoading: isParsingFlight }] =
@@ -271,6 +291,7 @@ export function useQuotationCalculator({
   const {
     data: detailResponse,
     isLoading: isLoadingDetail,
+    isFetching: isFetchingDetail,
     isError: isDetailError,
     error: detailError,
   } = useGetQuotationDetailQuery(editId ?? "", {
@@ -285,17 +306,61 @@ export function useQuotationCalculator({
   const activeOptionIndex = activeCalculatorState.activeOptionIndex;
 
   useEffect(() => {
+    const hydrationKey = isNewQuotation
+      ? "new"
+      : editId
+        ? `edit:${editId}`
+        : "open";
+
+    if (hydratedKeyRef.current === hydrationKey) return;
+
+    if (isNewQuotation) {
+      clearDraftFromStorage(newDraftStorageKey);
+      saveCalculatorResume(expectedRole, null);
+      skipDraftRestoreRef.current = true;
+      hydratedKeyRef.current = hydrationKey;
+      replaceDraft(normalizeDraft(createEmptyDraft()), "clean");
+      setIsPreviewOpen(false);
+      setIsInitialized(true);
+      router.replace(pathname);
+      return;
+    }
+
     if (editId) {
-      if (detailResponse?.data) {
-        const loaded = normalizeDraft(quotationDetailToDraft(detailResponse.data));
-        setDraft(loaded);
-        setIsPreviewOpen(false);
+      if (draftRef.current.id === editId) {
+        hydratedKeyRef.current = hydrationKey;
+        saveCalculatorResume(expectedRole, editId);
         setIsInitialized(true);
         return;
       }
 
-      if (isLoadingDetail) {
+      const serverDetail = detailResponse?.data;
+      const serverMatches = serverDetail?.id === editId;
+
+      if (
+        !serverMatches &&
+        !isDetailError &&
+        (isLoadingDetail || isFetchingDetail)
+      ) {
         setIsInitialized(false);
+        return;
+      }
+
+      if (serverMatches && serverDetail) {
+        const serverDraft = normalizeDraft(quotationDetailToDraft(serverDetail));
+        const merged = mergeUnsavedDraft(
+          serverDraft,
+          loadDraftRecord(storageKey),
+          editId,
+        );
+        hydratedKeyRef.current = hydrationKey;
+        saveCalculatorResume(expectedRole, editId);
+        replaceDraft(
+          normalizeDraft(merged.draft),
+          merged.dirty ? "dirty" : "clean",
+        );
+        setIsPreviewOpen(false);
+        setIsInitialized(true);
         return;
       }
 
@@ -303,62 +368,98 @@ export function useQuotationCalculator({
         toast.error(
           extractApiErrorMessage(detailError, "Could not load quotation."),
         );
-        const fromStorage = loadDraftFromStorage(storageKey);
-        setDraft(normalizeDraft(fromStorage ?? createEmptyDraft()));
+        const record = loadDraftRecord(storageKey);
+        hydratedKeyRef.current = hydrationKey;
+        saveCalculatorResume(expectedRole, editId);
+        replaceDraft(
+          normalizeDraft(record?.draft ?? createEmptyDraft()),
+          record?.dirty ? "dirty" : "clean",
+        );
+        setIsPreviewOpen(false);
         setIsInitialized(true);
-        return;
       }
 
       return;
     }
 
-    if (isNewQuotation) {
-      clearDraftFromStorage(newDraftStorageKey);
-      skipDraftRestoreRef.current = true;
-      setDraft(normalizeDraft(createEmptyDraft()));
-      setIsPreviewOpen(false);
-      setIsInitialized(true);
-      router.replace(pathname);
+    const resumeId = loadCalculatorResume(expectedRole);
+    if (resumeId) {
+      hydratedKeyRef.current = hydrationKey;
+      router.replace(`${pathname}?id=${encodeURIComponent(resumeId)}`);
       return;
     }
 
     if (skipDraftRestoreRef.current) {
       skipDraftRestoreRef.current = false;
+      hydratedKeyRef.current = hydrationKey;
       setIsInitialized(true);
       return;
     }
 
-    const fromStorage = loadDraftFromStorage(newDraftStorageKey);
-    if (fromStorage && !fromStorage.id) {
-      setDraft(normalizeDraft(fromStorage));
-    } else {
-      setDraft(normalizeDraft(createEmptyDraft()));
-    }
+    const record = loadDraftRecord(newDraftStorageKey);
+    const storedDraft = record?.draft;
+    const canRestore = Boolean(storedDraft && !storedDraft.id);
+    hydratedKeyRef.current = hydrationKey;
+    saveCalculatorResume(expectedRole, null);
+    replaceDraft(
+      normalizeDraft(canRestore && storedDraft ? storedDraft : createEmptyDraft()),
+      canRestore && record?.dirty ? "dirty" : "clean",
+    );
     setIsPreviewOpen(false);
     setIsInitialized(true);
   }, [
     detailError,
     detailResponse,
     editId,
+    expectedRole,
     isDetailError,
+    isFetchingDetail,
     isLoadingDetail,
     isNewQuotation,
     newDraftStorageKey,
     pathname,
+    replaceDraft,
     router,
     storageKey,
   ]);
 
   useEffect(() => {
-    if (!isInitialized) return;
+    if (!isInitialized || isNewQuotation) return;
     if (editId && draft.id !== editId) return;
     if (!editId && draft.id) return;
 
-    const timeoutId = window.setTimeout(() => {
-      saveDraftToStorage(storageKey, draft);
-    }, 800);
-    return () => window.clearTimeout(timeoutId);
-  }, [draft, draft.id, editId, isInitialized, storageKey]);
+    saveDraftToStorage(storageKey, draft, {
+      dirty: localWriteModeRef.current === "dirty",
+    });
+    saveCalculatorResume(expectedRole, editId);
+  }, [draft, editId, expectedRole, isInitialized, isNewQuotation, storageKey]);
+
+  useEffect(() => {
+    const flushLocalDraft = () => {
+      if (!isInitialized || isNewQuotation) return;
+      const current = draftRef.current;
+      if (editId && current.id !== editId) return;
+      if (!editId && current.id) return;
+
+      saveDraftToStorage(storageKey, current, {
+        dirty: localWriteModeRef.current === "dirty",
+      });
+      saveCalculatorResume(expectedRole, editId);
+    };
+
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden") flushLocalDraft();
+    };
+
+    window.addEventListener("pagehide", flushLocalDraft);
+    document.addEventListener("visibilitychange", flushWhenHidden);
+
+    return () => {
+      flushLocalDraft();
+      window.removeEventListener("pagehide", flushLocalDraft);
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+    };
+  }, [editId, expectedRole, isInitialized, isNewQuotation, storageKey]);
 
   const activeOption = activeOptions[activeOptionIndex] ?? activeOptions[0];
   const activeTotals = useMemo(
@@ -579,17 +680,23 @@ export function useQuotationCalculator({
               ...draft,
               ...quotationDetailToDraft(saved),
             });
-            setDraft(nextDraft);
-            saveDraftToStorage(getStorageKey(expectedRole, saved.id), nextDraft);
+            replaceDraft(nextDraft, "clean");
+            saveDraftToStorage(getStorageKey(expectedRole, saved.id), nextDraft, {
+              dirty: false,
+            });
+            saveCalculatorResume(expectedRole, saved.id);
             return;
           }
 
           const response = await createQuotation(payload).unwrap();
           const saved = response.data;
           const nextDraft = normalizeDraft(quotationDetailToDraft(saved));
-          setDraft(nextDraft);
+          replaceDraft(nextDraft, "clean");
           clearDraftFromStorage(newDraftStorageKey);
-          saveDraftToStorage(getStorageKey(expectedRole, saved.id), nextDraft);
+          saveDraftToStorage(getStorageKey(expectedRole, saved.id), nextDraft, {
+            dirty: false,
+          });
+          saveCalculatorResume(expectedRole, saved.id);
           router.replace(`${pathname}?id=${encodeURIComponent(saved.id)}`);
         } catch (error) {
           throw new Error(
@@ -604,6 +711,7 @@ export function useQuotationCalculator({
     expectedRole,
     newDraftStorageKey,
     pathname,
+    replaceDraft,
     router,
     createQuotation,
     updateQuotation,
